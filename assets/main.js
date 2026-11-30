@@ -1,318 +1,73 @@
 (() => {
   "use strict";
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  const root = document.documentElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(pointer: fine)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-  const announce = (msg) => { const el = $("[data-announce]"); if (el) el.textContent = msg; };
-
   const store = {
-    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: fine */ } }
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const now = () => performance.now();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  const docRect = (el) => {
+    const r = el.getBoundingClientRect();
+    return { l: r.left + scrollX, t: r.top + scrollY, r: r.right + scrollX, b: r.bottom + scrollY, w: r.width, h: r.height };
   };
 
-  const COLORS = { red: "#d6262f", green: "#1f8a5a", indigo: "#2546a8" };
-  const NAMES = { hello: "Hello", deca: "DECA", mun: "Model UN", music: "Music", scouts: "Scouts", court: "Court & Canvas", code: "Code", photos: "Photos", findme: "Find me" };
-  const spreads = $$(".spread[data-station]");
-  const stamped = new Set(store.get("ko-stamps", []).filter((s) => NAMES[s]));
+  /* ── small interactive bits ─────────────────────── */
 
-  /* ── stamps ─────────────────────────────────────── */
-  const NS = "http://www.w3.org/2000/svg";
-  function stampSVG(id, icon, label) {
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 128 128");
-    svg.setAttribute("class", "stamp__ink");
-    svg.setAttribute("aria-hidden", "true");
-    const pathId = "arc-" + id;
-    svg.innerHTML =
-      `<defs><path id="${pathId}" d="M64 64 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs>` +
-      `<circle cx="64" cy="64" r="60" fill="none" stroke="currentColor" stroke-width="4.5"/>` +
-      `<circle cx="64" cy="64" r="36" fill="none" stroke="currentColor" stroke-width="2"/>` +
-      `<text class="stamp__label"><textPath href="#${pathId}" startOffset="25%" text-anchor="middle">${label.toUpperCase()}</textPath></text>` +
-      `<text class="stamp__label" style="font-size:9px"><textPath href="#${pathId}" startOffset="75%" text-anchor="middle">KEVIN OU · RALLY</textPath></text>` +
-      `<use href="#${icon}" x="42" y="40" width="44" height="44"/>` +
-      `<text class="stamp__date" x="64" y="94" text-anchor="middle">2026</text>`;
-    return svg;
-  }
-
-  spreads.forEach((sec) => {
-    const id = sec.dataset.station;
-    let spot = $(".stampspot", sec);
-    const sign = $(".sign", sec);
-    if (!spot && sign) { spot = document.createElement("div"); spot.className = "stampspot stampspot--sign"; sign.appendChild(spot); }
-    if (!spot) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "stamp";
-    btn.dataset.station = id;
-    btn.style.setProperty("--sr", (Math.round(Math.random() * 24) - 14) + "deg");
-    btn.innerHTML = `<span class="stamp__ghost"><svg aria-hidden="true"><use href="#${sec.dataset.icon}"/></svg>press</span>`;
-    btn.appendChild(stampSVG(id, sec.dataset.icon, NAMES[id]));
-    btn.setAttribute("aria-label", `Stamp the ${NAMES[id]} station`);
-    spot.appendChild(btn);
-    btn.addEventListener("click", () => press(id, btn));
-  });
-
-  /* rally rings */
-  const ringsEl = $("#rally-rings");
-  spreads.forEach((sec) => {
-    const id = sec.dataset.station;
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ring";
-    b.dataset.station = id;
-    b.style.setProperty("--c", COLORS[sec.dataset.color] || COLORS.red);
-    b.style.setProperty("--rr", (Math.round(Math.random() * 30) - 15) + "deg");
-    b.innerHTML = `<svg aria-hidden="true"><use href="#${sec.dataset.icon}"/></svg><span class="sr">${NAMES[id]}</span>`;
-    b.addEventListener("click", () => sec.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }));
-    li.appendChild(b);
-    ringsEl.appendChild(li);
-  });
-
-  const rally = $(".rally");
-  const rallyHead = $(".rally__head");
-  rallyHead.addEventListener("click", () => {
-    const open = rally.classList.toggle("is-open");
-    rallyHead.setAttribute("aria-expanded", String(open));
-  });
-
-  let helloVisible = true;
-  const narrow = window.matchMedia("(max-width: 640px)");
-  const hello = $("#hello");
-  if (hello) {
-    new IntersectionObserver(([e]) => {
-      helloVisible = e.isIntersecting;
-      if (rally.dataset.pinned || narrow.matches) return;
-      rally.classList.toggle("is-open", e.isIntersecting);
-      rallyHead.setAttribute("aria-expanded", String(e.isIntersecting));
-    }, { threshold: 0.35 }).observe(hello);
-  }
-  rallyHead.addEventListener("click", () => { rally.dataset.pinned = "1"; });
-
-  function render() {
-    $$(".stamp").forEach((b) => {
-      const on = stamped.has(b.dataset.station);
-      b.classList.toggle("is-stamped", on);
-      b.setAttribute("aria-pressed", String(on));
-      b.setAttribute("aria-label", on ? `${NAMES[b.dataset.station]} stamped` : `Stamp the ${NAMES[b.dataset.station]} station`);
-    });
-    $$(".ring").forEach((r) => {
-      const on = stamped.has(r.dataset.station);
-      r.classList.toggle("is-on", on);
-      r.setAttribute("aria-label", `${NAMES[r.dataset.station]}: ${on ? "stamped" : "not stamped yet"}. Go there.`);
-    });
-    $$(".route a").forEach((a) => a.classList.toggle("is-stamped", stamped.has(a.dataset.station)));
-    $("[data-count]").textContent = stamped.size;
-    $(".rally__done").hidden = stamped.size < spreads.length;
-  }
-
-  function press(id, btn) {
-    if (stamped.has(id)) return;
-    stamped.add(id);
-    store.set("ko-stamps", [...stamped]);
-    btn.classList.add("is-pressing");
-    btn.addEventListener("animationend", () => btn.classList.remove("is-pressing"), { once: true });
-    thunk();
-    render();
-    announce(`${NAMES[id]} stamped. ${stamped.size} of ${spreads.length}.`);
-    if (stamped.size < spreads.length) {
-      rally.classList.add("is-open"); rallyHead.setAttribute("aria-expanded", "true");
-      clearTimeout(press.t);
-      press.t = setTimeout(() => { if ((helloVisible && !narrow.matches) || rally.dataset.pinned) return; rally.classList.remove("is-open"); rallyHead.setAttribute("aria-expanded", "false"); }, 2200);
-    }
-    if (stamped.size === spreads.length) {
-      setTimeout(celebrate, 350);
-      clearTimeout(press.t);
-      rally.classList.add("is-open"); rallyHead.setAttribute("aria-expanded", "true");
-      announce("Rally complete. You collected every stamp.");
-    }
-  }
-
-  $(".rally__reset").addEventListener("click", () => {
-    stamped.clear();
-    store.set("ko-stamps", []);
-    render();
-    announce("Stamps cleared.");
-  });
-  render();
-
-  /* ── route scroll-spy (top line + side tabs) ───── */
-  const stationLinks = $$(".route a[data-station], .tabs a[data-station]");
-  const track = $(".route__track");
-  const spy = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const id = e.target.dataset.station;
-      stationLinks.forEach((a) => {
-        const on = a.dataset.station === id;
-        a.classList.toggle("is-here", on);
-        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
-      });
-      const a = $(`.route a[data-station="${id}"]`);
-      if (a && track && track.scrollWidth > track.clientWidth) {
-        track.scrollTo({ left: a.parentElement.offsetLeft - track.clientWidth / 2 + a.offsetWidth / 2, behavior: reduceMotion ? "auto" : "smooth" });
-      }
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  spreads.forEach((s) => spy.observe(s));
-
-  /* ── progress train on the route ───────────────── */
-  const routeDots = $$(".route__line .route__dot");
-  let dotX = [];
-  function measureRoute() {
-    if (!track) return;
-    const tr = track.getBoundingClientRect();
-    dotX = routeDots.map((d) => { const r = d.getBoundingClientRect(); return r.left - tr.left + track.scrollLeft + r.width / 2; });
-    if (dotX.length < 2) return;
-    track.style.setProperty("--rail-l", dotX[0] + "px");
-    track.style.setProperty("--rail-w", dotX[dotX.length - 1] - dotX[0] + "px");
-    moveTrain();
-  }
-  let trainRaf = 0;
-  function moveTrain() {
-    trainRaf = 0;
-    if (dotX.length < 2) return;
-    const mid = scrollY + innerHeight * 0.45;
-    let i = 0;
-    for (let k = 0; k < spreads.length; k++) if (spreads[k].offsetTop <= mid) i = k;
-    const sec = spreads[i], next = spreads[i + 1];
-    const end = document.documentElement.scrollHeight - innerHeight * 0.55;
-    const span = Math.max(1, (next ? next.offsetTop : end) - sec.offsetTop);
-    const f = Math.min(1, Math.max(0, (mid - sec.offsetTop) / span));
-    const to = dotX[i + 1] !== undefined ? dotX[i + 1] : dotX[i];
-    const x = dotX[i] + (to - dotX[i]) * f;
-    track.style.setProperty("--train-x", x + "px");
-    track.style.setProperty("--done", ((x - dotX[0]) / (dotX[dotX.length - 1] - dotX[0])).toFixed(4));
-  }
-  addEventListener("scroll", () => { if (!trainRaf) trainRaf = requestAnimationFrame(moveTrain); }, { passive: true });
-  addEventListener("resize", measureRoute);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureRoute);
-  measureRoute();
-
-  /* ── scroll reveal: each spread's pieces get placed once ── */
-  if ("IntersectionObserver" in window) {
-    spreads.forEach((sec) => {
-      $$(".scrap, .rank, .postcard", sec).forEach((el, i) => {
-        const d = 0.14 + Math.min(i, 8) * 0.065 + (i % 3) * 0.012; // non-uniform, capped
-        el.style.setProperty("--d", d.toFixed(3) + "s");
-      });
-    });
-    spreads.forEach((sec) => { if (sec.getBoundingClientRect().top < innerHeight * 0.9) sec.classList.add("is-in"); });
-    const rootEl = document.documentElement;
-    rootEl.classList.add("reveal-on", "reveal-init");
-    requestAnimationFrame(() => requestAnimationFrame(() => rootEl.classList.remove("reveal-init")));
-    const rv = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); rv.unobserve(e.target); } });
-    }, { rootMargin: "0px 0px -18% 0px" });
-    spreads.forEach((sec) => { if (!sec.classList.contains("is-in")) rv.observe(sec); });
-  }
-
-  /* ── drag the scraps ────────────────────────────── */
-  if (finePointer) {
-    const GRID = 8;
-    $$("[data-drag]").forEach((el) => {
-      let sx = 0, sy = 0, bx = 0, by = 0, id = null;
-      const sec = el.closest(".spread");
-      el.addEventListener("pointerdown", (e) => {
-        if (e.button !== 0 || e.target.closest("a, button")) return;
-        id = e.pointerId;
-        el.setPointerCapture(id);
-        sx = e.clientX; sy = e.clientY;
-        bx = parseFloat(el.style.getPropertyValue("--dx")) || 0;
-        by = parseFloat(el.style.getPropertyValue("--dy")) || 0;
-        el.classList.add("is-grabbed");
-        sec && sec.classList.add("is-focusing");
-      });
-      el.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== id) return;
-        el.style.setProperty("--dx", bx + e.clientX - sx + "px");
-        el.style.setProperty("--dy", by + e.clientY - sy + "px");
-      });
-      const drop = (e) => {
-        if (e.pointerId !== id) return;
-        id = null;
-        const dx = Math.round((parseFloat(el.style.getPropertyValue("--dx")) || 0) / GRID) * GRID;
-        const dy = Math.round((parseFloat(el.style.getPropertyValue("--dy")) || 0) / GRID) * GRID;
-        el.style.setProperty("--dx", dx + "px");
-        el.style.setProperty("--dy", dy + "px");
-        el.classList.remove("is-grabbed");
-        sec && sec.classList.remove("is-focusing");
-      };
-      el.addEventListener("pointerup", drop);
-      el.addEventListener("pointercancel", drop);
-    });
-  }
-
-  /* ── pocket: pull out the business plan ─────────── */
-  $$("[data-pocket]").forEach((p) => {
-    const card = $(".pocket__card", p);
-    const detail = $(".pocket__detail", p);
-    card.addEventListener("click", () => {
-      if (p.classList.contains("is-open")) return;
-      p.classList.add("is-open");
-      card.setAttribute("aria-expanded", "true");
-      detail.hidden = false;
-    });
-  });
-
-  /* ── placard flip ───────────────────────────────── */
+  // placard flip
   $$(".placard").forEach((b) => b.addEventListener("click", () => {
     b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
   }));
 
-  /* ── rail tickets: punch ────────────────────────── */
-  $$(".railticket").forEach((b) => b.addEventListener("click", () => {
-    const on = b.getAttribute("aria-pressed") !== "true";
-    b.setAttribute("aria-pressed", String(on));
-    if (on) click(1800, 0.05);
-  }));
-
-  /* ── receipts: print the rest ───────────────────── */
-  $$("button.receipt").forEach((b) => b.addEventListener("click", () => {
-    b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
-  }));
-  $$(".receipt--print").forEach((card) => {
-    const tap = card.querySelector(".receipt__tap"), more = card.querySelector(".receipt__more");
-    const set = (open) => {
-      card.classList.toggle("is-printed", open);
-      tap.setAttribute("aria-expanded", String(open));
-      more.inert = !open;
+  // Eco Wrap booklet
+  const booklet = $(".booklet");
+  if (booklet) {
+    const img = $(".booklet__page", booklet), num = $("[data-page]", booklet);
+    const prev = $('[data-dir="-1"]', booklet), next = $('[data-dir="1"]', booklet);
+    const TOTAL = 22; let page = 1;
+    const src = (n) => `assets/plan/p${String(n).padStart(2, "0")}.jpg`;
+    const go = (d) => {
+      const n = clamp(page + d, 1, TOTAL);
+      if (n === page) return;
+      page = n;
+      img.classList.add("is-turning");
+      setTimeout(() => {
+        img.src = src(page); img.alt = `Eco Wrap business plan, page ${page} of ${TOTAL}`;
+        img.onload = () => img.classList.remove("is-turning");
+      }, reduce ? 0 : 160);
+      num.textContent = page; prev.disabled = page === 1; next.disabled = page === TOTAL;
+      if (page < TOTAL) { const pre = new Image(); pre.src = src(page + 1); }
     };
-    card.addEventListener("click", (ev) => {
-      if (ev.target.closest("a")) return;
-      const open = card.classList.contains("is-printed");
-      if (!open) set(true);
-      else if (ev.target.closest(".receipt__tap")) set(false);
+    prev.disabled = true;
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    $(".booklet__stage", booklet).addEventListener("click", (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      go(e.clientX - r.left < r.width / 3 ? -1 : 1);
     });
-  });
+    booklet.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+  }
 
-  /* ── crayons: pick trail colour ─────────────────── */
-  const crayons = $$(".crayon");
-  let trailColor = store.get("ko-trail", "#d6262f");
-  if (!crayons.some((c) => c.dataset.trail === trailColor)) trailColor = "#d6262f";
-  const setCrayon = (c) => {
-    trailColor = c;
-    crayons.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.trail === c)));
-    store.set("ko-trail", c);
-  };
-  setCrayon(trailColor);
-  crayons.forEach((c) => c.addEventListener("click", () => { setCrayon(c.dataset.trail); announce("Cursor trail color changed."); }));
-
-  /* ── percussion (Web Audio) ─────────────────────── */
+  // percussion (Web Audio)
   let ac = null;
-  const ctx = () => {
+  const actx = () => {
     if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); }
     if (ac.state === "suspended") ac.resume();
     return ac;
   };
-  function noiseBuf(a, secs) {
-    const b = a.createBuffer(1, a.sampleRate * secs, a.sampleRate);
-    const d = b.getChannelData(0);
+  const noiseBuf = (a, secs) => {
+    const b = a.createBuffer(1, a.sampleRate * secs, a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return b;
-  }
+  };
   const sounds = {
     snare(a) {
       const t = a.currentTime;
@@ -344,268 +99,664 @@
     }
   };
   function hit(name) {
-    const a = ctx(); if (!a || !sounds[name]) return;
+    const a = actx(); if (!a || !sounds[name]) return;
     sounds[name](a);
     const pad = $(`.pad[data-sound="${name}"]`);
     if (pad) { pad.classList.remove("is-hit"); void pad.offsetWidth; pad.classList.add("is-hit"); setTimeout(() => pad.classList.remove("is-hit"), 140); }
   }
-  function click(freq, len) {
-    const a = ctx(); if (!a) return;
-    const t = a.currentTime;
-    const n = a.createBufferSource(); n.buffer = noiseBuf(a, len);
-    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq;
-    const g = a.createGain(); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-    n.connect(bp).connect(g).connect(a.destination); n.start(t);
-  }
-  function thunk() {
-    const a = ctx(); if (!a) return;
-    const t = a.currentTime;
-    const o = a.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(60, t + .1);
-    const g = a.createGain(); g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .15);
-  }
-  $$(".pad").forEach((p) => p.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(p.dataset.sound); }));
-  $$(".pad").forEach((p) => p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(p.dataset.sound); } }));
+  $$(".pad").forEach((p) => {
+    p.addEventListener("pointerdown", (e) => { e.preventDefault(); hit(p.dataset.sound); });
+    p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(p.dataset.sound); } });
+  });
   const keyMap = { s: "snare", t: "timpani", a: "triangle" };
-  window.addEventListener("keydown", (e) => {
+  addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
     const s = keyMap[e.key.toLowerCase()];
-    const music = $("#music").getBoundingClientRect();
-    if (s && music.top < innerHeight && music.bottom > 0) hit(s);
+    const m = $("#music").getBoundingClientRect();
+    if (s && m.top < innerHeight && m.bottom > 0) hit(s);
   });
 
-  /* ── cursor trail: waxy crayon stroke + crumbs ──── */
-  const trail = $(".trail");
-  const tctx = trail.getContext("2d");
-  let dpr = 1, W = 0, H = 0;
-  const pts = [];      // stroke spine (eased head positions)
-  const crumbs = [];   // little bits of wax that flake off
-  const marks = [];    // click stamps
-  function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    [trail, $(".confetti")].forEach((c) => { c.width = W * dpr; c.height = H * dpr; });
-    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  size();
-  window.addEventListener("resize", size);
-
-  // Crayon wax texture: solid colour with paper "tooth" knocked out and lighter wax streaks.
-  const waxCache = new Map();
-  function wax(color) {
-    if (waxCache.has(color)) return waxCache.get(color);
-    const c = document.createElement("canvas"); c.width = c.height = 120;
-    const g = c.getContext("2d");
-    g.fillStyle = color; g.fillRect(0, 0, 120, 120);
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    g.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 900; i++) {           // paper tooth: tiny gaps the wax skipped
-      g.globalAlpha = 0.35 + rnd() * 0.65;
-      g.fillRect(rnd() * 120, rnd() * 120, 0.6 + rnd() * 1.6, 0.6 + rnd() * 1.1);
-    }
-    g.globalAlpha = 0.28; g.lineWidth = 0.7; g.strokeStyle = "#000";
-    for (let i = 0; i < 46; i++) {            // diagonal drag marks
-      const x = rnd() * 140 - 10, y = rnd() * 140 - 10, l = 6 + rnd() * 16;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y - l * 0.45); g.stroke();
-    }
-    g.globalCompositeOperation = "source-atop";
-    g.globalAlpha = 0.18; g.fillStyle = "#fff";
-    for (let i = 0; i < 60; i++) g.fillRect(rnd() * 120, rnd() * 120, 2 + rnd() * 5, 1);  // waxy sheen
-    const pat = tctx.createPattern(c, "repeat");
-    waxCache.set(color, pat);
-    return pat;
-  }
-
-  let raf = 0;
-  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  const LIFE = 460;
-  let mx = -99, my = -99, hx = -99, hy = -99, live = false, travel = 0;
-
-  function flake(x, y, n, force) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, v = force * (0.3 + Math.random());
-      crumbs.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6 - 0.3, s: 1 + Math.random() * 2.2, r: Math.random() * 3, t: performance.now(), c: trailColor });
-    }
-    if (crumbs.length > 160) crumbs.splice(0, crumbs.length - 160);
-  }
-
-  if (!reduceMotion) {
-    if (finePointer) {
-      window.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-        if (!live) { hx = mx = e.clientX; hy = my = e.clientY; live = true; }
-        travel += Math.hypot(e.clientX - mx, e.clientY - my);
-        mx = e.clientX; my = e.clientY;
-        if (travel > 16) { travel = 0; flake(mx, my, 1, 0.7); }
-        kick();
-      }, { passive: true });
-      document.addEventListener("pointerleave", () => { live = false; });
-    }
-    window.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("a, button, [data-drag], input")) return;
-      marks.push({ x: e.clientX, y: e.clientY, t: performance.now(), r: Math.random() * 0.8 - 0.4, c: trailColor });
-      flake(e.clientX, e.clientY, 12, 2.2);
-      kick();
-    }, { passive: true });
-  }
-
-  function star(c, R, r) {
-    c.beginPath();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
-    c.closePath();
-  }
-
-  function draw(now) {
-    raf = 0;
-    tctx.clearRect(0, 0, W, H);
-
-    if (live) {
-      hx += (mx - hx) * 0.42; hy += (my - hy) * 0.42;
-      const last = pts[pts.length - 1];
-      if (!last || Math.hypot(hx - last.x, hy - last.y) > 1.2) pts.push({ x: hx, y: hy, t: now, j: 0.75 + Math.random() * 0.5 });
-    }
-    while (pts.length && now - pts[0].t > LIFE) pts.shift();
-    if (pts.length > 64) pts.splice(0, pts.length - 64);
-
-    // the crayon stroke: tapered, ragged edge, wax texture fixed to the "paper"
-    const n = pts.length;
-    if (n > 2) {
-      const left = [], right = [];
-      for (let i = 0; i < n; i++) {
-        const p = pts[i], q = pts[Math.min(i + 1, n - 1)], o = pts[Math.max(i - 1, 0)];
-        let dx = q.x - o.x, dy = q.y - o.y; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-        const age = 1 - (now - p.t) / LIFE;
-        const w = (0.6 + 6.5 * Math.pow(i / (n - 1), 0.85) * Math.max(0, age)) * p.j;
-        left.push([p.x - dy * w, p.y + dx * w]); right.push([p.x + dy * w * (2 - p.j), p.y - dx * w * (2 - p.j)]);
-      }
-      tctx.beginPath();
-      tctx.moveTo(left[0][0], left[0][1]);
-      for (let i = 1; i < n; i++) tctx.lineTo(left[i][0], left[i][1]);
-      for (let i = n - 1; i >= 0; i--) tctx.lineTo(right[i][0], right[i][1]);
-      tctx.closePath();
-      tctx.globalAlpha = 0.92; tctx.fillStyle = wax(trailColor); tctx.fill();
-      // crayon tip
-      const h = pts[n - 1];
-      tctx.save(); tctx.translate(h.x, h.y);
-      tctx.globalAlpha = 0.95; tctx.fillStyle = wax(trailColor);
-      tctx.beginPath(); tctx.arc(0, 0, 4.2, 0, Math.PI * 2); tctx.fill();
-      tctx.restore();
-    }
-
-    // wax crumbs: tiny irregular flakes that drop and fade
-    for (let i = crumbs.length - 1; i >= 0; i--) {
-      const b = crumbs[i], age = now - b.t;
-      if (age > 900) { crumbs.splice(i, 1); continue; }
-      b.vy += 0.07; b.vx *= 0.97; b.x += b.vx; b.y += b.vy;
-      tctx.save(); tctx.translate(b.x, b.y); tctx.rotate(b.r);
-      tctx.globalAlpha = (1 - age / 900) * 0.85; tctx.fillStyle = b.c;
-      tctx.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * 0.66);
-      tctx.restore();
-    }
-
-    // click stamps (ink ring + star)
-    for (let i = marks.length - 1; i >= 0; i--) {
-      const m = marks[i], age = now - m.t;
-      if (age > 1400) { marks.splice(i, 1); continue; }
-      const p = age / 1400;
-      const scale = age < 140 ? 1.5 - (age / 140) * 0.5 : 1;
-      tctx.save();
-      tctx.translate(m.x, m.y); tctx.rotate(m.r); tctx.scale(scale, scale);
-      tctx.globalAlpha = (1 - p) * 0.85;
-      tctx.strokeStyle = wax(m.c); tctx.fillStyle = wax(m.c);
-      tctx.lineWidth = 2.5; tctx.beginPath(); tctx.arc(0, 0, 17, 0, Math.PI * 2); tctx.stroke();
-      tctx.lineWidth = 1; tctx.beginPath(); tctx.arc(0, 0, 12, 0, Math.PI * 2); tctx.stroke();
-      star(tctx, 7, 3); tctx.fill();
-      tctx.restore();
-    }
-    tctx.globalAlpha = 1;
-    const moving = live && Math.hypot(mx - hx, my - hy) > 0.5;
-    if (pts.length > 1 || crumbs.length || marks.length || moving) kick();
-  }
-
-  /* ── Eco Wrap booklet ───────────────────────────── */
-  const booklet = $(".booklet");
-  if (booklet) {
-    const img = $(".booklet__page", booklet), num = $("[data-page]", booklet);
-    const prev = $('[data-dir="-1"]', booklet), next = $('[data-dir="1"]', booklet);
-    const TOTAL = 22; let page = 1;
-    const src = (n) => `assets/plan/p${String(n).padStart(2, "0")}.jpg`;
-    const go = (d) => {
-      const n = Math.min(TOTAL, Math.max(1, page + d));
-      if (n === page) return;
-      page = n;
-      img.classList.add("is-turning");
-      setTimeout(() => {
-        img.src = src(page); img.alt = `Eco Wrap business plan, page ${page} of ${TOTAL}`;
-        img.onload = () => img.classList.remove("is-turning");
-      }, reduceMotion ? 0 : 160);
-      num.textContent = page; prev.disabled = page === 1; next.disabled = page === TOTAL;
-      if (page < TOTAL) { const pre = new Image(); pre.src = src(page + 1); }
-    };
-    prev.disabled = true;
-    prev.addEventListener("click", () => go(-1));
-    next.addEventListener("click", () => go(1));
-    $(".booklet__stage", booklet).addEventListener("click", (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      go(e.clientX - r.left < r.width / 3 ? -1 : 1);
+  // drag the prints around
+  if (fine) {
+    $$("[data-userdrag]").forEach((el) => {
+      let sx = 0, sy = 0, bx = 0, by = 0, id = null;
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        if (root.classList.contains("build") && !el.classList.contains("is-built")) return;
+        id = e.pointerId; el.setPointerCapture(id);
+        sx = e.clientX; sy = e.clientY;
+        bx = parseFloat(el.style.getPropertyValue("--ux")) || 0;
+        by = parseFloat(el.style.getPropertyValue("--uy")) || 0;
+        el.classList.add("is-grabbed");
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== id) return;
+        el.style.setProperty("--ux", bx + e.clientX - sx + "px");
+        el.style.setProperty("--uy", by + e.clientY - sy + "px");
+      });
+      const drop = (e) => { if (e.pointerId !== id) return; id = null; el.classList.remove("is-grabbed"); };
+      el.addEventListener("pointerup", drop);
+      el.addEventListener("pointercancel", drop);
     });
-    booklet.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
   }
 
-  /* ── rally complete: paper confetti ─────────────── */
-  function celebrate() {
-    if (reduceMotion) return;
-    const cv = $(".confetti"), c = cv.getContext("2d");
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const palette = ["#d6262f", "#2546a8", "#1f8a5a", "#ffe066", "#bfe6d3", "#f7cfc6", "#c89d6c"];
-    const bits = Array.from({ length: 140 }, () => ({
-      x: W / 2 + (Math.random() - .5) * 200, y: H * .55,
-      vx: (Math.random() - .5) * 13, vy: -Math.random() * 15 - 6,
-      w: 6 + Math.random() * 10, h: 4 + Math.random() * 7,
-      r: Math.random() * 6, vr: (Math.random() - .5) * .3,
-      col: palette[(Math.random() * palette.length) | 0]
-    }));
-    const start = performance.now();
-    (function step(now) {
-      const t = now - start;
-      c.clearRect(0, 0, W, H);
-      bits.forEach((b) => {
-        b.vy += .42; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr;
-        c.save(); c.translate(b.x, b.y); c.rotate(b.r);
-        c.globalAlpha = Math.max(0, 1 - t / 2600);
-        c.fillStyle = b.col; c.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r * 2)) + 1);
-        c.restore();
+  // nav: highlight the section in view
+  const navLinks = $$("[data-nav]");
+  const navBox = $(".bar__nav");
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const id = e.target.dataset.sec;
+      navLinks.forEach((a) => {
+        const on = a.dataset.nav === id;
+        a.classList.toggle("is-here", on);
+        if (on) {
+          a.setAttribute("aria-current", "true");
+          if (navBox.scrollWidth > navBox.clientWidth) navBox.scrollTo({ left: a.offsetLeft - navBox.clientWidth / 2 + a.offsetWidth / 2, behavior: reduce ? "auto" : "smooth" });
+        } else a.removeAttribute("aria-current");
       });
-      if (t < 2600) requestAnimationFrame(step); else c.clearRect(0, 0, W, H);
-    })(start);
-  }
-  /* ── round 6: toss angles + gentle scroll parallax ── */
-  // Each piece lands from its own angle, alternating sides, so a section never moves as one block.
-  $$(".spread .scrap, .spread .rank").forEach((el, i) => {
-    const mag = [7, 11, 5, 13, 8, 10][i % 6];
-    el.style.setProperty("--toss", (i % 2 ? mag : -mag) + "deg");
-  });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  $$("[data-sec]").forEach((s) => spy.observe(s));
 
-  // Photos, tickets, badges and notes drift a few pixels against the scroll, so the page keeps moving.
-  if (!reduceMotion) {
-    const floaters = $$(".print, .polaroid, .badge, .note, .railticket, .ribbon, .booklet, .sash, .postcard__photo")
-      .map((el, i) => ({ el, k: [0.05, -0.035, 0.07, -0.05, 0.04][i % 5] }));
-    let pRaf = 0;
-    const parallax = () => {
-      pRaf = 0;
-      const mid = innerHeight / 2;
-      floaters.forEach(({ el, k }) => {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -100 || r.top > innerHeight + 100) return;
-        const off = Math.max(-28, Math.min(28, (r.top + r.height / 2 - mid) * k));
-        el.style.setProperty("--py", off.toFixed(1) + "px");
-      });
-    };
-    addEventListener("scroll", () => { if (!pRaf) pRaf = requestAnimationFrame(parallax); }, { passive: true });
-    parallax();
-  }
-  /* ── footer year stays current ─────────────────── */
   const yr = $("[data-year]");
   if (yr) yr.textContent = new Date().getFullYear();
+
+  /* ── the crew ───────────────────────────────────── */
+
+  const crewBtn = $("[data-crew-toggle]");
+  const layer = $(".crew");
+  if (reduce) { crewBtn.hidden = true; layer.remove(); $("[data-rebuild]").hidden = true; return; }
+
+  // every tag is one real activity, written like a file or a handle
+  const ROLES = ["music/snare.wav", "mun/delegate", "deca/eco-wrap.pdf", "scouts/troop-485", "photo/behold.jpg",
+    "code/vibe-theater.swift", "lang/zh-mandarin", "canvas/founder.md", "music/timpani.wav", "mun/co-president",
+    "court/bailiff", "code/pulse-island.ts", "music/guitar.mid", "school/class-of-2028", "music/bass.mid",
+    "court/witness", "deca/solviva.plan", "scouts/patrol-leader", "photo/scholastic.jpg", "code/ap-csa.java",
+    "music/drums.mid", "deca/roleplay.md", "school/ap-calc-ab", "music/triangle.wav", "scouts/librarian",
+    "tri-city/recruiter", "school/ap-physics-1", "scouts/order-of-the-arrow", "school/apush", "tour/japan-2026"];
+  const N = innerWidth < 760 ? 8 : 14;
+  const colorAt = (i) => `hsl(${Math.round((i * 137.508 + 8) % 360)} 92% 67%)`;
+
+  // header avatars
+  const faces = $(".bar__faces");
+  for (let i = 0; i < 4; i++) { const f = document.createElement("i"); f.style.background = colorAt(i); f.textContent = "K"; faces.appendChild(f); }
+  $("[data-crew-count]").textContent = N;
+
+  // ── prepare every buildable piece
+  const tasks = $$("[data-build]").map((el) => ({ el, kind: el.dataset.build, sec: el.closest("[data-sec]"), state: "pending", cur: null, abort: false, parent: null }));
+  const taskOf = new Map(tasks.map((t) => [t.el, t]));
+  tasks.forEach((t) => { const p = t.el.parentElement && t.el.parentElement.closest("[data-build]"); t.parent = p ? taskOf.get(p) : null; });
+
+  // split typed text into units the crew can reveal
+  tasks.filter((t) => t.kind === "type").forEach((t) => {
+    const el = t.el, chars = el.hasAttribute("data-chars");
+    if (chars && !el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent.trim());
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => {
+      if (!n.nodeValue.trim()) return;
+      const frag = document.createDocumentFragment();
+      const parts = chars ? Array.from(n.nodeValue) : n.nodeValue.match(/\s*\S+\s*/g) || [];
+      parts.forEach((p) => { const s = document.createElement("span"); s.className = "w"; s.textContent = p; if (chars) s.setAttribute("aria-hidden", "true"); frag.appendChild(s); });
+      n.parentNode.replaceChild(frag, n);
+    });
+    t.units = $$(".w", el);
+    el.classList.add("is-split");
+  });
+
+  const small = innerWidth < 760;
+  function stage(t) {
+    if (t.kind !== "drag") return;
+    const s = Math.random() < .5 ? -1 : 1;
+    t.el.style.setProperty("--bx", (s * rand(small ? 18 : 60, small ? 40 : 170)).toFixed(0) + "px");
+    t.el.style.setProperty("--by", (rand(-1, 1) * (small ? 30 : 80)).toFixed(0) + "px");
+    t.el.style.setProperty("--br", (s * rand(3, 9)).toFixed(1) + "deg");
+    t.el.classList.add("is-staged");
+  }
+
+  function finish(t) {
+    if (t.state === "done") return;
+    t.state = "done";
+    const el = t.el;
+    if (t.units) t.units.forEach((u) => u.classList.add("on"));
+    el.classList.remove("is-held", "is-sizing", "is-staged");
+    el.style.removeProperty("clip-path");
+    ["--bx", "--by", "--br"].forEach((p) => el.style.removeProperty(p));
+    el.classList.add("is-built");
+    if (t.junk) { t.junk.forEach((j) => j.remove()); t.junk = null; }
+  }
+  function reset(t) {
+    t.state = "pending"; t.abort = false; t.cur = null; t.gen = (t.gen || 0) + 1;
+    t.el.classList.remove("is-built");
+    if (t.units) t.units.forEach((u) => u.classList.remove("on"));
+    stage(t);
+  }
+
+  // ── a cursor
+  const ARROW = '<svg class="cur__arrow" viewBox="0 0 22 24"><path d="M2.5 2.5v16.6l4.3-4.1 3 6.6 3.1-1.4-3-6.5 6-.2Z" fill="var(--c)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const BEAM = '<svg class="cur__beam" viewBox="0 0 12 22"><path d="M2.5 1.5h7M6 1.5v19M2.5 20.5h7" fill="none" stroke="#0b0c10" stroke-width="4" stroke-linecap="round"/><path d="M2.5 1.5h7M6 1.5v19M2.5 20.5h7" fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  class Cur {
+    constructor(i) {
+      this.color = colorAt(i);
+      this.el = document.createElement("div");
+      this.el.className = "cur";
+      this.el.style.setProperty("--c", this.color);
+      this.el.innerHTML = ARROW + BEAM + `<span class="cur__tag">${ROLES[i % ROLES.length]}</span>`;
+      layer.appendChild(this.el);
+      // start just outside the viewport
+      const side = i % 4, vw = innerWidth, vh = innerHeight;
+      this.x = side === 0 ? -16 : side === 1 ? vw + 8 : rand(0, vw);
+      this.y = scrollY + (side === 2 ? 40 : side === 3 ? vh + 8 : rand(60, vh));
+      this.vx = 0; this.vy = 0; this.gx = this.x; this.gy = this.y;
+      this.k = rand(150, 260); this.z = rand(.7, .86); this.speed = rand(.8, 1.25);
+      this.tw = null; this.follow = null; this.onFrame = null;
+      this.busy = false; this.nextWander = now() + rand(0, 400);
+      this.side = i % 2 ? 1 : -1;
+    }
+    go(to, opt = {}) {
+      this.cancel();
+      const end = to(), fx = this.gx, fy = this.gy;
+      const dx = end[0] - fx, dy = end[1] - fy, dist = Math.hypot(dx, dy);
+      const bend = rand(-.22, .22);
+      const cx = fx + dx / 2 - dy * bend, cy = fy + dy / 2 + dx * bend;
+      const dur = clamp(320 + dist * .7, 380, 1500) * (opt.mul || 1) / this.speed;
+      return new Promise((resolve) => { this.tw = { fx, fy, cx, cy, to, t0: now(), dur, resolve, dy: 0 }; });
+    }
+    cancel() { if (this.tw) { const r = this.tw.resolve; this.tw = null; r(); } }
+    typing(on) { this.el.classList.toggle("is-typing", on); }
+    down(on) { this.el.classList.toggle("is-down", on); }
+    update(dt, t) {
+      if (this.path) {
+        // a swoop along a cubic curve, in screen coordinates so it rides along with scrolling
+        const P = this.path, q = clamp((t - P.t0) / P.dur, 0, 1), e = P.ease(q), u = 1 - e;
+        const [A, B, C, D] = P.pts;
+        const x = u * u * u * A[0] + 3 * u * u * e * B[0] + 3 * u * e * e * C[0] + e * e * e * D[0] + scrollX;
+        const y = u * u * u * A[1] + 3 * u * u * e * B[1] + 3 * u * e * e * C[1] + e * e * e * D[1] + scrollY;
+        this.vx = (x - this.x) / dt; this.vy = (y - this.y) / dt;
+        this.x = this.gx = x; this.y = this.gy = y;
+        this.clipX = slit.x + scrollX;
+        if (q >= 1) { this.path = null; this.vx = this.vy = 0; if (P.done) P.done(); }
+      } else {
+      if (this.follow) { const p = this.follow(); this.gx = p[0]; this.gy = p[1]; }
+      else if (this.tw) {
+        const w = this.tw, p = clamp((t - w.t0) / w.dur, 0, 1);
+        const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const end = w.to(), u = 1 - e;
+        this.gx = u * u * w.fx + 2 * u * e * w.cx + e * e * end[0];
+        this.gy = u * u * w.fy + 2 * u * e * w.cy + e * e * (end[1] + w.dy);
+        if (p >= 1 && Math.hypot(this.x - this.gx, this.y - this.gy) < 2.5) { this.tw = null; w.resolve(); }
+      }
+      const c = 2 * this.z * Math.sqrt(this.k);
+      this.vx += (this.k * (this.gx - this.x) - c * this.vx) * dt;
+      this.vy += (this.k * (this.gy - this.y) - c * this.vy) * dt;
+      const sp = Math.hypot(this.vx, this.vy), MAX = 3200;
+      if (sp > MAX) { this.vx *= MAX / sp; this.vy *= MAX / sp; }
+      this.x += this.vx * dt; this.y += this.vy * dt;
+      }
+      this.el.style.transform = `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0)`;
+      // passing through the slit: hide whatever part is left of the line
+      if (this.clipX != null) {
+        const cut = this.clipX - this.x;
+        if (!this.inSlit && cut < -30) { this.clipX = null; this.el.style.clipPath = ""; }
+        else this.el.style.clipPath = `inset(-60px -800px -60px ${cut.toFixed(1)}px)`;
+      }
+      if (this.onFrame) this.onFrame();
+    }
+  }
+
+  // helpers drawn in the crew layer
+  function mk(cls, color) { const d = document.createElement("div"); d.className = cls; d.style.setProperty("--c", color); layer.appendChild(d); return d; }
+  function box(el, x0, y0, x1, y1) {
+    const l = Math.min(x0, x1), t = Math.min(y0, y1);
+    el.style.transform = `translate(${l}px, ${t}px)`;
+    el.style.width = Math.abs(x1 - x0) + "px"; el.style.height = Math.abs(y1 - y0) + "px";
+  }
+  function ping(c) { const p = mk("ping", c.color); p.style.transform = `translate(${c.x}px, ${c.y}px)`; setTimeout(() => p.remove(), 600); }
+  function fade(el) { el.classList.add("is-gone"); setTimeout(() => el.remove(), 400); }
+
+  // ── what each kind of build looks like
+  const KIND = {
+    async type(t, c) {
+      const u = t.units; if (!u || !u.length) return;
+      const spot = (s, endSide) => {
+        const rs = s.getClientRects(), r = endSide ? rs[rs.length - 1] : rs[0];
+        if (!r) return [c.x, c.y];
+        return [(endSide ? r.right : r.left) + scrollX, r.top + scrollY, r.height];
+      };
+      const first = spot(u[0], false);
+      await c.go(() => { const p = spot(u[0], false); return [p[0] + 2, p[1] + p[2] / 2]; });
+      if (t.abort) return;
+      c.typing(true);
+      const caret = mk("caret", c.color); (t.junk = t.junk || []).push(caret);
+      const chars = t.el.hasAttribute("data-chars");
+      const dur = chars ? clamp(u.length * 120, 500, 1500) : clamp(u.length * 90, 800, 3600);
+      const t0 = now(); let i = 0, last = first;
+      c.follow = () => [last[0] + 5, last[1] + last[2] / 2];
+      while (i < u.length) {
+        await frame();
+        if (t.abort) return;
+        const want = Math.min(u.length, Math.floor(((now() - t0) / dur) * u.length) + 1);
+        for (; i < want; i++) u[i].classList.add("on");
+        last = spot(u[i - 1], true);
+        caret.style.transform = `translate(${last[0] + 1}px, ${last[1]}px)`;
+        caret.style.height = last[2] + "px";
+      }
+      await wait(160);
+      c.follow = null; c.gx = c.x; c.gy = c.y;
+      c.typing(false);
+    },
+    async frame(t, c) {
+      const r = docRect(t.el); if (!r.w) return;
+      await c.go(() => [r.l, r.t]);
+      if (t.abort) return;
+      c.down(true);
+      const sel = mk("sel", c.color); (t.junk = t.junk || []).push(sel);
+      const dim = document.createElement("span"); dim.className = "sel__dim"; sel.appendChild(dim);
+      c.onFrame = () => { box(sel, r.l, r.t, c.x, c.y); dim.textContent = `${Math.round(Math.abs(c.x - r.l))} × ${Math.round(Math.abs(c.y - r.t))}`; };
+      await c.go(() => { const q = docRect(t.el); return [q.r, q.b]; }, { mul: 1.6 });
+      c.onFrame = null;
+      if (t.abort) return;
+      c.down(false);
+      t.el.classList.add("is-built");
+      t.junk.splice(t.junk.indexOf(sel), 1); fade(sel);
+    },
+    async drag(t, c) {
+      const el = t.el, r = docRect(el); if (!r.w) return;
+      const ox = r.w * rand(.3, .7), oy = Math.min(r.h * .4, rand(18, 44));
+      await c.go(() => { const q = docRect(el); return [q.l + ox, q.t + oy]; });
+      if (t.abort) return;
+      c.down(true); ping(c);
+      el.classList.add("is-held");
+      const bx = parseFloat(el.style.getPropertyValue("--bx")) || 0;
+      const by = parseFloat(el.style.getPropertyValue("--by")) || 0;
+      const br = parseFloat(el.style.getPropertyValue("--br")) || 0;
+      const sx = c.x, sy = c.y, tx = sx - bx, ty = sy - by, total = Math.hypot(bx, by) || 1;
+      await wait(110);
+      if (t.abort) return;
+      c.onFrame = () => {
+        const dx = c.x - sx, dy = c.y - sy;
+        el.style.setProperty("--bx", (bx + dx).toFixed(1) + "px");
+        el.style.setProperty("--by", (by + dy).toFixed(1) + "px");
+        const left = Math.hypot(tx - c.x, ty - c.y) / total;
+        el.style.setProperty("--br", (br * clamp(left, 0, 1)).toFixed(2) + "deg");
+      };
+      await c.go(() => [tx, ty], { mul: 1.7 });
+      c.onFrame = null;
+      if (t.abort) return;
+      c.down(false);
+    },
+    async pop(t, c) {
+      const r = docRect(t.el); if (!r.w) return;
+      const px = r.l + r.w * rand(.35, .65), py = r.t + r.h * rand(.35, .65);
+      await c.go(() => [px, py]);
+      if (t.abort) return;
+      c.down(true); ping(c); await wait(90); c.down(false);
+    },
+    async img(t, c) {
+      const el = t.el, r = docRect(el); if (!r.w) return;
+      await c.go(() => [r.l + 1, r.t + 1]);
+      if (t.abort) return;
+      c.down(true);
+      el.classList.add("is-sizing");
+      const sel = mk("sel", c.color); (t.junk = t.junk || []).push(sel);
+      const im = $("img", el);
+      const dim = document.createElement("span"); dim.className = "sel__dim";
+      dim.textContent = im ? `${im.getAttribute("width")} × ${im.getAttribute("height")}` : "";
+      sel.appendChild(dim);
+      c.onFrame = () => {
+        const w = clamp(c.x - r.l, 0, r.w), h = clamp(c.y - r.t, 0, r.h);
+        el.style.clipPath = `inset(0 ${(r.w - w).toFixed(1)}px ${(r.h - h).toFixed(1)}px 0 round 16px)`;
+        box(sel, r.l, r.t, c.x, c.y);
+      };
+      await c.go(() => [r.r, r.b], { mul: 1.8 });
+      c.onFrame = null;
+      if (t.abort) return;
+      c.down(false);
+      t.junk.splice(t.junk.indexOf(sel), 1); fade(sel);
+    }
+  };
+
+  // ── crew state
+  let crewOn = root.classList.contains("build");
+  let crew = [];
+  let huddled = false, lastScroll = now(), lastActive = now();
+  let mouse = null; // viewport coords of the visitor's pointer
+  const secs = $$("[data-sec]").map((el) => ({ el, started: false, tasks: tasks.filter((t) => t.sec === el) }));
+
+  function finishSection(s) {
+    s.tasks.forEach((t) => {
+      if (t.state === "done") return;
+      t.abort = true;
+      if (t.cur) { t.cur.onFrame = null; t.cur.follow = null; t.cur.cancel(); }
+      finish(t);
+    });
+  }
+  function finishAll() { secs.forEach(finishSection); }
+
+  async function run(t, c) {
+    t.state = "run"; t.cur = c; c.busy = true;
+    const gen = t.gen;
+    c.el.classList.remove("is-idle");
+    await wait(rand(150, 500));
+    try { if (!t.abort && KIND[t.kind]) await KIND[t.kind](t, c); } catch (e) { /* keep going */ }
+    c.onFrame = null; c.follow = null; c.typing(false); c.down(false);
+    if (t.gen !== gen) { c.busy = false; return; } // the page was reset while this ran
+    finish(t);
+    t.cur = null; c.busy = false;
+    c.nextWander = now() + rand(120, 520);
+    lastActive = now();
+  }
+
+  const visible = (r) => r.bottom > 0 && r.top < innerHeight;
+  function available() {
+    const out = [];
+    tasks.forEach((t) => { if (t.state === "pending" && t.inView && (!t.parent || t.parent.state === "done")) out.push(t); });
+    return out;
+  }
+
+  // Each piece only gets built once it's actually on screen (top 72% of the window).
+  // Pieces you've already scrolled past finish instantly; pieces below wait for you.
+  let scanN = 0;
+  function scanTasks() {
+    tasks.forEach((t) => {
+      if (t.state === "done") return;
+      const r = t.el.getBoundingClientRect();
+      t.inView = r.top < innerHeight * (small ? .9 : .72) && r.bottom > 70;
+      if (r.bottom < 0 || (t.state === "run" && r.top > innerHeight)) {
+        t.abort = true;
+        if (t.cur) { t.cur.onFrame = null; t.cur.follow = null; t.cur.cancel(); }
+        finish(t);
+      }
+    });
+  }
+
+  const MAX_BUSY = small ? 3 : 5; // only a few build at once; the rest wait at the edges
+  function dispatch() {
+    const list = available();
+    if (!list.length) return false;
+    if (huddled) unhuddle();
+    let started = 0;
+    for (const t of list) {
+      if (started >= 1 || crew.filter((m) => m.busy && !m.held).length >= MAX_BUSY) break;
+      const r = docRect(t.el), cx = r.l + r.w / 2, cy = r.t + r.h / 2;
+      let best = null, bd = Infinity;
+      crew.forEach((c) => { if (c.busy) return; const d = Math.hypot(c.x - cx, c.y - cy); if (d < bd) { bd = d; best = c; } });
+      if (!best) break;
+      run(t, best); started++;
+    }
+    return true;
+  }
+
+  // Cursors with nothing to do park along the left and right edges, tags tucked away,
+  // so they never sit on top of what you're reading.
+  function edgeTarget(c) {
+    const top = scrollY + 84, h = innerHeight - 130, vw = document.documentElement.clientWidth;
+    const x = c.side < 0 ? rand(6, small ? 10 : 26) : vw - rand(small ? 22 : 30, small ? 26 : 46);
+    return [scrollX + x, top + rand(0, h)];
+  }
+
+  function wander(c, t) {
+    if (c.busy || huddled) return;
+    const off = c.y < scrollY - 30 || c.y > scrollY + innerHeight + 30;
+    if (t < c.nextWander && !(off && !c.tw)) return;
+    const p = edgeTarget(c);
+    c.el.classList.add("is-idle");
+    c.go(() => p, { mul: rand(1.1, 1.6) });
+    c.nextWander = t + rand(3000, 7000);
+  }
+
+  // ── the slit: when you stop scrolling a little opening appears, the crew
+  // gathers above it and drops in back to back; the next scroll pops them out the same way.
+  const slitEl = document.createElement("div");
+  slitEl.className = "slit";
+  slitEl.setAttribute("aria-hidden", "true");
+  document.body.appendChild(slitEl);
+  const slit = { x: 0, y: 0 };
+  let slitTimer = 0, popTimers = [];
+  function placeSlit() {
+    slit.x = clamp(innerWidth * .08, 22, 120); slit.y = innerHeight * .55; slit.h = small ? 120 : 150;
+    slitEl.style.left = slit.x + "px"; slitEl.style.top = slit.y + "px";
+  }
+  placeSlit();
+  addEventListener("resize", placeSlit);
+  const openSlit = () => { clearTimeout(slitTimer); slitEl.classList.add("is-open"); };
+  const closeSlit = (ms) => { clearTimeout(slitTimer); slitTimer = setTimeout(() => slitEl.classList.remove("is-open"), ms); };
+  const slitDoc = () => [slit.x + scrollX, slit.y + scrollY];
+
+  // Swoops: each cursor curves in toward the slit and shoots through it sideways from the right,
+  // back to back with no waiting; on the way out they shoot right and curve off to their edge.
+  const easeIn = (q) => q * q * (2.2 - 1.2 * q);   // gathers speed into the slit
+  const easeOut = (q) => 1 - Math.pow(1 - q, 3);   // fast out, settles at the edge
+  function swoopIn(c) {
+    const x0 = c.x - scrollX, y0 = c.y - scrollY, sx = slit.x, sy = slit.y;
+    const d = Math.hypot(sx - x0, sy - y0) || 1;
+    const side = Math.random() < .5 ? -1 : 1, bulge = side * rand(.2, .45) * d;
+    const nx = -(sy - y0) / d, ny = (sx - x0) / d;
+    const B = [x0 + (sx - x0) * .3 + nx * bulge, y0 + (sy - y0) * .3 + ny * bulge];
+    const C = [sx + clamp(d * .5, 90, 260), sy + rand(-8, 8)];
+    c.cancel(); c.follow = null;
+    c.el.classList.remove("is-idle");
+    c.path = {
+      pts: [[x0, y0], B, C, [sx - 60, sy]], t0: now(), dur: clamp(360 + d * .3, 420, 720), ease: easeIn,
+      done() {
+        c.inSlit = true; c.el.classList.add("is-in");
+        if (crew.every((m) => m.inSlit)) closeSlit(240);
+      }
+    };
+  }
+  function swoopOut(c) {
+    const sx = slit.x, sy = slit.y;
+    const dest = edgeTarget(c), dx = dest[0] - scrollX, dy = dest[1] - scrollY;
+    c.inSlit = false; c.held = true; c.busy = true; c.follow = null; c.cancel();
+    c.el.classList.remove("is-in");
+    c.el.classList.add("is-idle");
+    c.path = {
+      pts: [[sx - 36, sy], [sx + rand(110, 190), sy + rand(-12, 12)], [Math.max(dx, sx + 60) + rand(-40, 40), dy + (sy - dy) * rand(.15, .4)], [dx, dy]],
+      t0: now(), dur: rand(620, 860), ease: easeOut,
+      done() {
+        c.busy = false; c.held = false; c.k = rand(150, 240);
+        c.nextWander = now() + rand(3000, 6000);
+      }
+    };
+  }
+
+  function huddle() {
+    huddled = true;
+    layer.classList.add("is-huddled");
+    placeSlit(); openSlit();
+    popTimers.forEach(clearTimeout); popTimers = [];
+    const sx = slit.x + scrollX, sy = slit.y + scrollY;
+    const order = crew.slice().sort((a, b) => Math.hypot(a.x - sx, a.y - sy) - Math.hypot(b.x - sx, b.y - sy));
+    let delay = 120;
+    order.forEach((c) => {
+      c.inSlit = false;
+      popTimers.push(setTimeout(() => { if (huddled) swoopIn(c); }, delay));
+      delay += rand(55, 90);
+    });
+  }
+
+  function unhuddle() {
+    if (!huddled) return;
+    huddled = false;
+    layer.classList.remove("is-huddled");
+    popTimers.forEach(clearTimeout); popTimers = [];
+    // anyone not inside yet just heads back to their edge
+    crew.filter((c) => !c.inSlit).forEach((c) => {
+      c.path = null; c.follow = null; c.k = rand(150, 240);
+      c.el.classList.add("is-idle");
+      c.nextWander = 0;
+    });
+    const inside = crew.filter((c) => c.inSlit);
+    if (!inside.length) { closeSlit(200); return; }
+    openSlit();
+    let delay = 80;
+    inside.forEach((c, i) => {
+      c.busy = true; c.held = true; // held inside until its turn
+      popTimers.push(setTimeout(() => {
+        swoopOut(c);
+        if (i === inside.length - 1) closeSlit(300);
+      }, delay));
+      delay += rand(55, 85);
+    });
+  }
+
+  // ── welcome screen: the crew waits inside the slit until you press Start building
+  const welcomeEl = $("[data-welcome]"), nudge = $(".nudge");
+  let welcoming = root.classList.contains("welcoming"), startAt = 0, nudgeDone = false;
+  const wFaces = $(".welcome__faces");
+  for (let i = 0; i < Math.min(N, 12); i++) { const f = document.createElement("i"); f.style.background = colorAt(i); wFaces.appendChild(f); }
+  function stowAll() {
+    huddled = true;
+    layer.classList.add("is-huddled");
+    placeSlit();
+    crew.forEach((c) => {
+      const [sx, sy] = slitDoc();
+      c.x = c.gx = sx - 60; c.y = c.gy = sy; c.vx = c.vy = 0;
+      c.inSlit = true; c.el.classList.add("is-in");
+      c.follow = () => { const p = slitDoc(); return [p[0] - 60, p[1]]; };
+    });
+  }
+  function leaveWelcome() {
+    if (!welcoming) return;
+    welcoming = false;
+    root.classList.remove("welcoming");
+    welcomeEl.classList.add("is-gone");
+    lastScroll = now(); startAt = now() + 320;
+  }
+  $("[data-start]").addEventListener("click", leaveWelcome);
+
+  // ── the loop
+  let raf = 0, prev = 0;
+  function tick(t) {
+    raf = 0;
+    if (!crewOn) return;
+    const dt = Math.min(.033, prev ? (t - prev) / 1000 : .016); prev = t;
+
+    if (!welcoming && t > startAt) {
+      if (scanN++ % 3 === 0) scanTasks();
+
+      const working = dispatch() || crew.some((c) => c.busy);
+      if (working) lastActive = t;
+      if (!huddled && !working && t - lastScroll > 2200 && t - lastActive > 700) huddle();
+
+      // once the first section is up, tell them to scroll
+      if (!nudgeDone && !working && t - lastActive > 500) {
+        if (scrollY < 40) nudge.classList.add("is-on"); else nudgeDone = true;
+      }
+    }
+
+    crew.forEach((c) => {
+      wander(c, t);
+      c.update(dt, t);
+    });
+    if (you) you.place();
+    raf = requestAnimationFrame(tick);
+  }
+  const start = () => { if (!raf && crewOn) { prev = 0; raf = requestAnimationFrame(tick); } };
+
+  // Idle cursors ride along with the screen while you scroll; working ones stay stuck to what they're building.
+  let lastSY = scrollY;
+  addEventListener("scroll", () => {
+    lastScroll = now();
+    const dy = scrollY - lastSY; lastSY = scrollY;
+    if (scrollY > 40 && nudge.classList.contains("is-on")) { nudge.classList.remove("is-on"); nudgeDone = true; }
+    if (huddled && !welcoming) unhuddle();
+    if (dy) crew.forEach((c) => {
+      if (c.busy) return;
+      c.y += dy; c.gy += dy;
+      if (c.tw) { c.tw.fy += dy; c.tw.cy += dy; c.tw.dy += dy; }
+    });
+  }, { passive: true });
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) mouse = null; });
+
+  // keyboard users never wait on the crew: focus into a section finishes it
+  document.addEventListener("focusin", (e) => {
+    const s = secs.find((x) => x.el.contains(e.target));
+    if (s) finishSection(s);
+  });
+
+  // ── "you" tag that follows the visitor's own pointer
+  let you = null;
+  if (fine) {
+    const el = document.createElement("div");
+    el.className = "cur cur--you";
+    el.innerHTML = '<span class="cur__tag">you</span>';
+    el.style.opacity = "0";
+    layer.appendChild(el);
+    you = {
+      el,
+      place() {
+        if (!mouse) { el.style.opacity = "0"; return; }
+        el.style.opacity = "1";
+        el.style.transform = `translate3d(${mouse.x + scrollX}px, ${mouse.y + scrollY}px, 0)`;
+      }
+    };
+  }
+  const swatches = $$(".swatch");
+  const setYou = (c) => {
+    swatches.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.you === c)));
+    if (you) you.el.style.setProperty("--c", c);
+    store.set("ko-you", c);
+  };
+  let youColor = store.get("ko-you", "#ff5a5f");
+  if (!swatches.some((s) => s.dataset.you === youColor)) youColor = "#ff5a5f";
+  setYou(youColor);
+  swatches.forEach((s) => s.addEventListener("click", () => setYou(s.dataset.you)));
+
+  // ── on / off / rebuild
+  function spawn() {
+    if (crew.length) return;
+    crew = Array.from({ length: N }, (_, i) => new Cur(i));
+  }
+  function setCrew(on) {
+    crewOn = on;
+    crewBtn.setAttribute("aria-pressed", String(on));
+    crewBtn.setAttribute("aria-label", on ? "Crew is building. Turn the crew off" : "Crew is off. Turn the crew on");
+    store.set("ko-crew", on ? "on" : "off");
+    layer.classList.toggle("is-off", !on);
+    if (on) { root.classList.add("build"); spawn(); lastScroll = now(); start(); }
+    else { leaveWelcome(); nudge.classList.remove("is-on"); finishAll(); if (huddled) unhuddle(); }
+  }
+  crewBtn.addEventListener("click", () => setCrew(!crewOn));
+
+  // Build again: back to the welcome screen with a fresh, unbuilt page behind it
+  $("[data-rebuild]").addEventListener("click", () => {
+    if (!crewOn) setCrew(true);
+    tasks.forEach((t) => { t.abort = true; if (t.cur) t.cur.cancel(); });
+    popTimers.forEach(clearTimeout); popTimers = [];
+    crew.forEach((c) => {
+      c.busy = false; c.held = false; c.path = null; c.onFrame = null; c.follow = null; c.cancel();
+      c.typing(false); c.down(false); c.clipX = null; c.el.style.clipPath = "";
+    });
+    layer.querySelectorAll(".sel, .caret, .ping").forEach((n) => n.remove());
+    welcoming = true;
+    root.classList.add("welcoming");
+    welcomeEl.classList.remove("is-gone");
+    nudge.classList.remove("is-on"); nudgeDone = false;
+    huddled = false; closeSlit(0);
+    setTimeout(() => {
+      tasks.forEach(reset);
+      tasks.forEach((t) => { t.inView = false; });
+      root.style.scrollBehavior = "auto"; scrollTo(0, 0); root.style.scrollBehavior = "";
+      lastSY = scrollY;
+      stowAll();
+      $("[data-start]").focus({ preventScroll: true });
+    }, 520);
+  });
+
+  if (crewOn) {
+    tasks.forEach(stage);
+    root.classList.add("crew-ready");
+    spawn();
+    if (welcoming) { stowAll(); $("[data-start]").focus({ preventScroll: true }); }
+    start();
+  } else {
+    tasks.forEach(finish);
+    setCrew(false);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
 })();
