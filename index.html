@@ -6,19 +6,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Kevin Ou</title>
-<meta name="description" content="Kevin Ou's junk journal: DECA business plans, Model UN, percussion and a Japan tour, Scouts, code, and photos. Collect all nine stamps.">
-<meta name="theme-color" content="#1f2a5c">
+<meta name="description" content="Kevin Ou: DECA business plans, Model UN, percussion and a Japan tour, Scouts, code, and photos, built live by a crew of cursors as you scroll.">
+<meta name="theme-color" content="#0b0c10">
+<meta name="color-scheme" content="dark">
 <meta property="og:title" content="Kevin Ou">
-<meta property="og:description" content="A junk journal and stamp rally of everything I'm up to. Collect all nine stamps.">
+<meta property="og:description" content="DECA, Model UN, percussion, Scouts, code, and photos. Watch the page get built as you scroll.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kevinou22.github.io/">
 <meta property="og:image" content="https://kevinou22.github.io/og-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kevin Ou's junk-journal site: his name on taped grid paper beside a photo of him with a camera">
+<meta property="og:image:alt" content="Kevin Ou's personal site">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Kevin Ou">
-<meta name="twitter:description" content="A junk journal and stamp rally of everything I'm up to.">
+<meta name="twitter:description" content="DECA, Model UN, percussion, Scouts, code, and photos.">
 <meta name="twitter:image" content="https://kevinou22.github.io/og-card.jpg">
 <meta name="author" content="Kevin Ou">
 <link rel="canonical" href="https://kevinou22.github.io/">
@@ -26,12 +27,11 @@
 <link rel="icon" href="icon-ko.svg?v=3" type="image/svg+xml">
 <link rel="icon" href="icon-32.png?v=3" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<link rel="preload" href="assets/fonts/dela-gothic-one-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts.css?v=7">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=20">
+<script src="assets/boot.js?v=20"></script>
 </head>
 <body>
-<a class="skip" href="#hello">Skip to the journal</a>
+<a class="skip" href="#hello">Skip to content</a>
 
 <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
   <defs>
@@ -41,214 +41,169 @@
       <feComposite in="white" in2="grow" operator="in" result="border"/>
       <feGaussianBlur in="grow" stdDeviation="3" result="blur"/>
       <feOffset in="blur" dx="0" dy="4" result="off"/>
-      <feFlood flood-color="#0a0c1e" flood-opacity=".35"/>
+      <feFlood flood-color="#000000" flood-opacity=".5"/>
       <feComposite in2="off" operator="in" result="shadow"/>
       <feMerge><feMergeNode in="shadow"/><feMergeNode in="border"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="t"/>
-      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.55" result="holes"/>
-      <feComposite in="SourceGraphic" in2="holes" operator="in" result="speckled"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" result="w"/>
-      <feDisplacementMap in="speckled" in2="w" scale="2.5"/>
-    </filter>
-    <symbol id="i-hello" viewBox="0 0 48 48"><path d="M14 30c-3-4-4-9-1-11 2-1 4 1 5 3l2 4V12c0-2 1-3 3-3s3 1 3 3v9-12c0-2 1-3 3-3s3 1 3 3v12-9c0-2 1-3 3-3s2 1 2 3v14c0 8-5 13-12 13-5 0-9-2-12-6Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
-    <symbol id="i-deca" viewBox="0 0 48 48"><rect x="7" y="15" width="34" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M18 15v-4h12v4M7 24h34M22 24v4h4v-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
-    <symbol id="i-mun" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M9 24h30M24 9c-5 5-5 25 0 30M24 9c5 5 5 25 0 30M12 16h24M12 32h24" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-    <symbol id="i-music" viewBox="0 0 48 48"><ellipse cx="24" cy="18" rx="15" ry="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M9 18v13c0 3 7 5 15 5s15-2 15-5V18M14 22l5 13M34 22l-5 13M24 23v13" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M30 4 21 14M40 6 27 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-scouts" viewBox="0 0 48 48"><path d="M24 7 6 39h36Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 7v32M18 39l6-12 6 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M38 14c3-3 6-2 6 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-court" viewBox="0 0 48 48"><path d="m13 19 10-10 6 6-10 10Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="m26 18 13 13M8 40h20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="37" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
-    <symbol id="i-code" viewBox="0 0 48 48"><path d="m17 15-9 9 9 9M31 15l9 9-9 9M27 11l-6 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-photo" viewBox="0 0 48 48"><path d="M7 16h8l3-5h12l3 5h8v22H7Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
-    <symbol id="i-post" viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="2" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m6 14 18 13 18-13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-go" viewBox="0 0 40 16"><path d="M2 8h33M27 2l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 60 40"><path d="M4 8c14 2 30 6 44 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="m38 30 10 0 0-10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
-<nav class="route" aria-label="Stations">
-  <a class="route__logo" href="#hello" aria-label="Kevin Ou, back to the top"><span class="logo-ko" aria-hidden="true">KO</span><span class="route__logo-name">Kevin Ou</span></a>
-  <div class="route__track">
-  <span class="route__rail" aria-hidden="true"></span>
-  <span class="route__done" aria-hidden="true"></span>
-  <span class="route__train" aria-hidden="true"><svg viewBox="0 0 46 22"><path d="M3 16V9c0-3 2-5 5-5h20c7 0 13 4 15 10l1 2v2H3Z" fill="#fff" stroke="#17161a" stroke-width="2" stroke-linejoin="round"/><path d="M30 6c5 1 9 4 11 9h-9c-1 0-2-1-2-2Z" fill="#1f2a5c"/><path d="M3 13h40" stroke="#2546a8" stroke-width="2.4"/><rect x="8" y="7" width="5" height="4" rx="1" fill="#1f2a5c"/><rect x="16" y="7" width="5" height="4" rx="1" fill="#1f2a5c"/><rect x="24" y="7" width="4" height="4" rx="1" fill="#1f2a5c"/><circle cx="10" cy="19" r="2" fill="#17161a"/><circle cx="34" cy="19" r="2" fill="#17161a"/></svg></span>
-  <ol class="route__line">
-    <li><a href="#hello" data-station="hello"><span class="route__dot"></span><span>Hello</span></a></li>
-    <li><a href="#deca" data-station="deca"><span class="route__dot"></span><span>DECA</span></a></li>
-    <li><a href="#mun" data-station="mun"><span class="route__dot"></span><span>Model UN</span></a></li>
-    <li><a href="#music" data-station="music"><span class="route__dot"></span><span>Music</span></a></li>
-    <li><a href="#scouts" data-station="scouts"><span class="route__dot"></span><span>Scouts</span></a></li>
-    <li><a href="#court" data-station="court"><span class="route__dot"></span><span>Court &amp; Canvas</span></a></li>
-    <li><a href="#code" data-station="code"><span class="route__dot"></span><span>Code</span></a></li>
-    <li><a href="#photos" data-station="photos"><span class="route__dot"></span><span>Photos</span></a></li>
-    <li><a href="#findme" data-station="findme"><span class="route__dot"></span><span>Find me</span></a></li>
-  </ol>
-  </div>
-</nav>
-
-<div class="spine" aria-hidden="true"></div>
-<div class="pageblock" aria-hidden="true"><span class="pageblock__ribbon"></span><span class="pageblock__tape pageblock__tape--a"></span><span class="pageblock__tape pageblock__tape--b"></span><span class="pageblock__clip"></span></div>
-
-<aside class="rally" aria-label="Stamp rally progress">
-  <button class="rally__head" type="button" aria-expanded="false" aria-controls="rally-rings">
-    <span class="rally__title">Stamp rally</span>
-    <span class="rally__count"><b data-count>0</b>/9</span>
+<header class="bar">
+  <a class="bar__logo" href="#hello" aria-label="Kevin Ou, back to the top"><span class="bar__ko" aria-hidden="true">KO</span><span class="bar__name">Kevin Ou</span></a>
+  <nav class="bar__nav" aria-label="Sections">
+    <ol>
+      <li><a href="#hello" data-nav="hello">Hello</a></li>
+      <li><a href="#deca" data-nav="deca">DECA</a></li>
+      <li><a href="#mun" data-nav="mun">Model UN</a></li>
+      <li><a href="#music" data-nav="music">Music</a></li>
+      <li><a href="#scouts" data-nav="scouts">Scouts</a></li>
+      <li><a href="#court" data-nav="court">Court &amp; Canvas</a></li>
+      <li><a href="#code" data-nav="code">Code</a></li>
+      <li><a href="#photos" data-nav="photos">Photos</a></li>
+      <li><a href="#findme" data-nav="findme">Find me</a></li>
+    </ol>
+  </nav>
+  <button class="bar__crew" type="button" aria-pressed="true" data-crew-toggle>
+    <span class="bar__faces" aria-hidden="true"></span>
+    <span class="bar__crew-label"><b data-crew-count>30</b> editing</span>
   </button>
-  <ol class="rally__rings" id="rally-rings"></ol>
-  <p class="rally__done" hidden>Rally complete. You've met all of me. <button type="button" class="rally__reset">Start over</button></p>
-</aside>
+</header>
 
-<main class="journal">
+<main class="page">
 
-  <section class="spread spread--hello" id="hello" data-station="hello" data-color="red" data-icon="i-hello" aria-labelledby="h-hello">
-    <div class="sheet sheet--grid hello__page">
-      <span class="washi washi--yellow" style="--r:-4deg; --x:8%;"></span>
-      <span class="washi washi--blue" style="--r:6deg; --x:72%;"></span>
-      <h1 class="hello__name" id="h-hello"><span>Kevin</span> <span>Ou</span></h1>
-      <p class="hello__intro">Hey, I compete in business with DECA, run a Model UN club, play percussion, take photos, and build little apps. This journal is where I keep all of it.</p>
-      <p class="hand hello__tip">press the stamp at every station to collect it <svg class="hand__arrow"><use href="#i-arrow"/></svg></p>
-      <div class="stampspot hello__stamp"></div>
+  <section class="sec hero" id="hello" data-sec="hello" aria-labelledby="h-hello">
+    <p class="sec__tag" aria-hidden="true">01 · Hello</p>
+    <div class="hero__grid">
+      <div class="hero__main">
+        <h1 class="hero__name" id="h-hello" data-build="type" data-chars>Kevin Ou</h1>
+        <p class="hero__intro" data-build="type">Hey, I compete in business with DECA, run a Model UN club, play percussion, take photos, and build little apps. This page is where I keep all of it.</p>
+        <ul class="links" aria-label="Find me">
+          <li data-build="pop"><a class="btn" href="https://www.linkedin.com/in/kevin-o-841841398" rel="noopener" target="_blank">LinkedIn</a></li>
+          <li data-build="pop"><a class="btn" href="https://www.instagram.com/iamkevin22_/" rel="noopener" target="_blank">Instagram</a></li>
+          <li data-build="pop"><a class="btn" href="https://github.com/KevinOU22" rel="noopener" target="_blank">GitHub</a></li>
+          <li data-build="pop"><a class="btn" href="mailto:kevinouzhou@gmail.com">Email</a></li>
+        </ul>
+      </div>
+      <figure class="shot hero__photo" data-build="img">
+        <img src="assets/photos/me-camera.jpg" width="724" height="1084" alt="Kevin lining up a shot with a small red camera on a mossy stone path in Japan" style="object-position: 50% 26%">
+        <figcaption>me, probably mid-shot</figcaption>
+      </figure>
     </div>
 
-    <figure class="scrap polaroid hello__me" data-drag style="--r:5deg">
-      <img class="polaroid__slot photo" src="assets/photos/me-camera.jpg" width="724" height="1084" alt="Kevin lining up a shot with a small red camera on a mossy stone path in Japan" draggable="false" style="--pos: 50% 26%">
-      <figcaption class="hand">me, probably mid-shot</figcaption>
-    </figure>
-
-    <div class="scrap ticket ticket--admit hello__admit" data-drag style="--r:-3deg">
-      <span class="ticket__stub">ADMIT ONE</span>
-      <dl class="ticket__body">
-        <div><dt>School</dt><dd>Valley Christian High School</dd></div>
-        <div><dt>Class of</dt><dd class="num">2028</dd></div>
-        <div><dt>GPA</dt><dd class="num">4.71 <small>weighted</small></dd></div>
-      </dl>
+    <div class="hero__facts">
+      <dl class="card stat" data-build="drag"><dt>School</dt><dd>Valley Christian High School</dd></dl>
+      <dl class="card stat" data-build="drag"><dt>Class of</dt><dd class="num">2028</dd></dl>
+      <dl class="card stat" data-build="drag"><dt>GPA</dt><dd class="num">4.71 <small>weighted</small></dd></dl>
+      <div class="card sched" data-build="frame">
+        <p class="card__eyebrow" data-build="type">This year's schedule</p>
+        <ul class="sched__list" data-build="type">
+          <li>AP U.S. History</li>
+          <li>AP Calculus AB</li>
+          <li>AP Computer Science A</li>
+          <li>AP English Language</li>
+          <li>AP Physics 1</li>
+          <li>Photographic Design Studio Honors</li>
+        </ul>
+        <p class="sched__note" data-build="type">already done: AP World <b>4</b> · AP Precalc <b>4</b> (self-studied)</p>
+      </div>
+      <p class="chip chip--zh" data-build="pop"><span lang="zh">我会说中文</span><small>fluent in Mandarin</small></p>
     </div>
-
-    <div class="scrap ledger hello__schedule" data-drag style="--r:2deg">
-      <p class="ledger__head">This year's schedule</p>
-      <ul>
-        <li>AP U.S. History</li>
-        <li>AP Calculus AB</li>
-        <li>AP Computer Science A</li>
-        <li>AP English Language</li>
-        <li>AP Physics 1</li>
-        <li>Photographic Design Studio Honors</li>
-      </ul>
-      <p class="hand ledger__note">already done: AP World <b>4</b> · AP Precalc <b>4</b> (self-studied)</p>
-    </div>
-
-    <span class="scrap sticker sticker--zh" data-drag style="--r:-8deg"><span lang="zh">我会说中文</span><small>fluent in Mandarin</small></span>
-
-    <div class="scrap ticket ticket--links hello__links taped" style="--r:-1.5deg">
-      <span class="ticket__stub">FIND ME</span>
-      <ul class="ticket__links">
-        <li><a href="https://www.linkedin.com/in/kevin-o-841841398" rel="noopener" target="_blank">LinkedIn</a></li>
-        <li><a href="https://www.instagram.com/iamkevin22_/" rel="noopener" target="_blank">Instagram</a></li>
-        <li><a href="https://github.com/KevinOU22" rel="noopener" target="_blank">GitHub</a></li>
-        <li><a href="mailto:kevinouzhou@gmail.com">Email</a></li>
-      </ul>
-    </div>
-
+    <p class="hero__hint" data-build="type">Scroll. A crew of me is building this page as you go.</p>
   </section>
 
-  <section class="spread spread--deca" id="deca" data-station="deca" data-color="green" data-icon="i-deca" aria-labelledby="h-deca">
-    <header class="sign">
-      <h2 class="sign__name" id="h-deca">DECA</h2>
-      <p class="sign__sub">Business plans &amp; roleplay · since 2025</p>
+  <section class="sec" id="deca" data-sec="deca" aria-labelledby="h-deca">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">02 · DECA</p>
+      <h2 class="sec__title" id="h-deca" data-build="type" data-chars>DECA</h2>
+      <p class="sec__sub" data-build="type">Business plans &amp; roleplay · since 2025</p>
     </header>
+    <p class="lede" data-build="type">I compete in International Business Plan and roleplay events. My team of three turns one idea into a real company on paper: market research, competitors, numbers, and a pitch.</p>
 
-    <div class="sheet sheet--kraft deca__page">
-      <span class="washi washi--coral" style="--r:-3deg; --x:40%;"></span>
-      <p class="lede">I compete in International Business Plan and roleplay events. My team of three turns one idea into a real company on paper: market research, competitors, numbers, and a pitch.</p>
+    <div class="deca__grid">
+      <article class="card plan" data-build="frame">
+        <p class="card__eyebrow">Business plan · 2025–26</p>
+        <h3 class="plan__name" data-build="type" data-chars>Eco Wrap</h3>
+        <p class="plan__quote" data-build="type">“Zero delays. Zero waste. Zero plastic.”</p>
+        <p data-build="type"><b>Eco Wrap</b> turns sugarcane bagasse, the fiber China burns or throws away by the millions of tons, into compostable food packaging. AI-simulated molds cut custom-design lead time from about 3 weeks to 72 hours.</p>
+        <p class="plan__by" data-build="type">International Business Plan · written with Michael Qi and Zixuan Wang · April 2026</p>
+      </article>
 
-      <div class="pocket" data-pocket>
-        <button class="pocket__card" type="button" aria-expanded="false">
-          <span class="pocket__tab">Eco Wrap</span>
-          <span class="pocket__peek">pull out the plan</span>
-        </button>
-        <div class="pocket__front" aria-hidden="true"><span>BUSINESS PLAN · 2025–26</span></div>
-        <div class="pocket__detail" hidden>
-          <p class="plan__quote">“Zero delays. Zero waste. Zero plastic.”</p>
-          <p><b>Eco Wrap</b> turns sugarcane bagasse, the fiber China burns or throws away by the millions of tons, into compostable food packaging. AI-simulated molds cut custom-design lead time from about 3 weeks to 72 hours.</p>
-          <p class="plan__by">International Business Plan · written with Michael Qi and Zixuan Wang · April 2026</p>
+      <figure class="card booklet" data-build="frame" aria-label="Eco Wrap business plan, page viewer">
+        <div class="booklet__stage">
+          <img class="booklet__page" src="assets/plan/p01.jpg" width="760" height="1013" alt="Eco Wrap business plan, page 1 of 22" loading="lazy" decoding="async">
         </div>
-      </div>
+        <figcaption class="booklet__bar">
+          <button type="button" class="booklet__btn booklet__btn--prev" data-dir="-1" aria-label="Previous page"><svg aria-hidden="true"><use href="#i-go"/></svg></button>
+          <span class="booklet__count num"><b data-page>1</b> / 22</span>
+          <button type="button" class="booklet__btn" data-dir="1" aria-label="Next page"><svg aria-hidden="true"><use href="#i-go"/></svg></button>
+          <a class="booklet__pdf" href="assets/plan/Eco_Wrap_2026.pdf" target="_blank" rel="noopener">read the full plan (PDF)</a>
+        </figcaption>
+      </figure>
     </div>
 
-    <figure class="scrap booklet taped" style="--r:1.5deg" aria-label="Eco Wrap business plan, page viewer">
-      <div class="booklet__stage">
-        <img class="booklet__page" src="assets/plan/p01.jpg" width="760" height="1013" alt="Eco Wrap business plan, page 1 of 22" loading="lazy" decoding="async">
-      </div>
-      <figcaption class="booklet__bar">
-        <button type="button" class="booklet__btn" data-dir="-1" aria-label="Previous page"><svg aria-hidden="true"><use href="#i-go"/></svg></button>
-        <span class="booklet__count"><b data-page>1</b> / 22</span>
-        <button type="button" class="booklet__btn" data-dir="1" aria-label="Next page"><svg aria-hidden="true"><use href="#i-go"/></svg></button>
-        <a class="booklet__pdf" href="assets/plan/Eco_Wrap_2026.pdf" target="_blank" rel="noopener">read the full plan (PDF)</a>
-      </figcaption>
-    </figure>
-
-    <ol class="ribbons" aria-label="DECA awards">
-      <li class="scrap ribbon ribbon--bronze" data-drag style="--r:-6deg"><span class="ribbon__place">3rd</span><span class="ribbon__what">International Business Plan<br><small>California DECA State Conference · qualified for ICDC</small></span></li>
-      <li class="scrap ribbon ribbon--blue" data-drag style="--r:3deg"><span class="ribbon__place">Award of Excellence</span><span class="ribbon__what">International Business Plan<br><small>DECA International Career Development Conference</small></span></li>
-      <li class="scrap ribbon ribbon--gold" data-drag style="--r:-2deg"><span class="ribbon__place">1st</span><span class="ribbon__what">Principles of Entrepreneurship Roleplay<br><small>Valley Christian Mock Conference</small></span></li>
+    <ol class="awards" aria-label="DECA awards">
+      <li class="card award award--bronze" data-build="drag"><span class="award__place">3rd</span><span class="award__what">International Business Plan<small>California DECA State Conference · qualified for ICDC</small></span></li>
+      <li class="card award award--blue" data-build="drag"><span class="award__place">Award of Excellence</span><span class="award__what">International Business Plan<small>DECA International Career Development Conference</small></span></li>
+      <li class="card award award--gold" data-build="drag"><span class="award__place">1st</span><span class="award__what">Principles of Entrepreneurship Roleplay<small>Valley Christian Mock Conference</small></span></li>
     </ol>
 
-    <div class="scrap note note--yellow deca__next" data-drag style="--r:4deg">
+    <div class="card note" data-build="drag">
       <p><b>Now building: Solviva.</b> It's solar-powered, pay-per-crate cold storage for small farmers in Bangladesh, and it's our 2026–27 entry.</p>
     </div>
-
   </section>
 
-  <section class="spread spread--mun" id="mun" data-station="mun" data-color="indigo" data-icon="i-mun" aria-labelledby="h-mun">
-    <header class="sign">
-      <h2 class="sign__name" id="h-mun">Model UN</h2>
-      <p class="sign__sub">Co-President since 2026 · delegate since 2024</p>
+  <section class="sec" id="mun" data-sec="mun" aria-labelledby="h-mun">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">03 · Model UN</p>
+      <h2 class="sec__title" id="h-mun" data-build="type" data-chars>Model UN</h2>
+      <p class="sec__sub" data-build="type">Co-President since 2026 · delegate since 2024</p>
     </header>
 
-    <div class="mun__layout">
-      <button class="placard taped" type="button" aria-pressed="false" aria-label="Flip the delegate placard">
-        <span class="placard__face placard__front">
-          <span class="placard__country">KEVIN OU</span>
-          <span class="placard__role">Co-President</span>
-        </span>
-        <span class="placard__face placard__back">
-          <span>I design and teach every training lesson for our 10–15 member club. Most of them are brand new to MUN, so I'm getting them ready for competition season.</span>
-          <span>I also plan and run club meetings and handle all member communication.</span>
-        </span>
-      </button>
-      <p class="hand mun__hint">tap the placard to flip it</p>
+    <div class="mun__grid">
+      <div class="placard-wrap" data-build="frame">
+        <button class="placard" type="button" aria-pressed="false" aria-label="Flip the delegate placard">
+          <span class="placard__face placard__front">
+            <span class="placard__name">KEVIN OU</span>
+            <span class="placard__role">Co-President</span>
+            <span class="placard__hint">tap to flip</span>
+          </span>
+          <span class="placard__face placard__back">
+            <span>I design and teach every training lesson for our 10–15 member club. Most of them are brand new to MUN, so I'm getting them ready for competition season.</span>
+            <span>I also plan and run club meetings and handle all member communication.</span>
+          </span>
+        </button>
+      </div>
 
       <ul class="badges" aria-label="Conferences">
-        <li class="scrap badge" data-drag style="--r:-5deg"><span class="badge__clip"></span><span class="badge__org">Stanford</span><span class="badge__conf">Stanford Model United Nations Conference</span><span class="badge__tag">DELEGATE</span></li>
-        <li class="scrap badge" data-drag style="--r:3deg"><span class="badge__clip"></span><span class="badge__org">SBMUN</span><span class="badge__conf">South Bay MUN</span><span class="badge__tag">DELEGATE</span></li>
-        <li class="scrap badge badge--award" data-drag style="--r:-2deg"><span class="badge__clip"></span><span class="badge__org">SCVMUN</span><span class="badge__conf">Santa Clara Valley MUN</span><span class="badge__tag">VERBAL COMMENDATION</span></li>
+        <li class="card badge" data-build="drag"><span class="badge__org">Stanford</span><span class="badge__conf">Stanford Model United Nations Conference</span><span class="badge__tag">Delegate</span></li>
+        <li class="card badge" data-build="drag"><span class="badge__org">SBMUN</span><span class="badge__conf">South Bay MUN</span><span class="badge__tag">Delegate</span></li>
+        <li class="card badge badge--award" data-build="drag"><span class="badge__org">SCVMUN</span><span class="badge__conf">Santa Clara Valley MUN</span><span class="badge__tag">Verbal Commendation</span></li>
       </ul>
     </div>
-
   </section>
 
-  <section class="spread spread--music" id="music" data-station="music" data-color="red" data-icon="i-music" aria-labelledby="h-music">
-    <header class="sign">
-      <h2 class="sign__name" id="h-music">Music</h2>
-      <p class="sign__sub">Snare · timpani · auxiliary · guitar · bass · drums</p>
+  <section class="sec" id="music" data-sec="music" aria-labelledby="h-music">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">04 · Music</p>
+      <h2 class="sec__title" id="h-music" data-build="type" data-chars>Music</h2>
+      <p class="sec__sub" data-build="type">Snare · timpani · auxiliary · guitar · bass · drums</p>
     </header>
 
-    <div class="sheet sheet--photocopy music__page">
-      <span class="washi washi--blue" style="--r:2deg; --x:60%;"></span>
-      <p class="lede">I play percussion in the <b>California Youth Symphony</b> Senior Orchestra. I got in by audition, and we rehearse three hours every week.</p>
-      <p>In summer 2026 we toured Japan: four concerts in nine days across Osaka, Kyoto and Tokyo, including a joint concert with Japanese students.</p>
-    </div>
+    <div class="music__grid">
+      <div class="music__text">
+        <p class="lede" data-build="type">I play percussion in the <b>California Youth Symphony</b> Senior Orchestra. I got in by audition, and we rehearse three hours every week.</p>
+        <p data-build="type">In summer 2026 we toured Japan: four concerts in nine days across Osaka, Kyoto and Tokyo, including a joint concert with Japanese students.</p>
+        <ol class="tour" aria-label="Japan tour, summer 2026">
+          <li class="card ticket" data-build="drag"><span class="ticket__leg"><span>大阪 <small>OSAKA</small></span><svg aria-hidden="true"><use href="#i-go"/></svg><span>京都 <small>KYOTO</small></span></span><span class="ticket__meta">Japan tour · summer 2026</span></li>
+          <li class="card ticket" data-build="drag"><span class="ticket__leg"><span>京都 <small>KYOTO</small></span><svg aria-hidden="true"><use href="#i-go"/></svg><span>東京 <small>TOKYO</small></span></span><span class="ticket__meta">4 concerts · 9 days</span></li>
+        </ol>
+      </div>
 
-    <ol class="tour" aria-label="Japan tour, summer 2026">
-      <li><button class="scrap railticket" type="button" style="--r:-3deg" aria-pressed="false"><span class="railticket__from">大阪 <small>OSAKA</small></span><svg class="railticket__arrow" aria-hidden="true"><use href="#i-go"/></svg><span class="railticket__to">京都 <small>KYOTO</small></span><span class="railticket__meta">JAPAN TOUR · SUMMER 2026</span><span class="railticket__punch" aria-hidden="true"></span></button></li>
-      <li><button class="scrap railticket" type="button" style="--r:2deg" aria-pressed="false"><span class="railticket__from">京都 <small>KYOTO</small></span><svg class="railticket__arrow" aria-hidden="true"><use href="#i-go"/></svg><span class="railticket__to">東京 <small>TOKYO</small></span><span class="railticket__meta">4 CONCERTS · 9 DAYS</span><span class="railticket__punch" aria-hidden="true"></span></button></li>
-    </ol>
-    <p class="hand tour__hint">click a ticket to punch it</p>
-
-    <div class="drumkit scrap taped" style="--r:-1deg" role="group" aria-label="Play a little percussion">
-      <p class="hand drumkit__label">play a little (or press S, T, A)</p>
-      <div class="drumkit__pads">
-        <button type="button" class="pad" data-sound="snare"><svg class="pad__art" viewBox="0 0 220 170" aria-hidden="true"><g filter="url(#sticker)">
+      <div class="card drums" data-build="frame" role="group" aria-label="Play a little percussion">
+        <p class="card__eyebrow">play a little (or press S, T, A)</p>
+        <div class="drums__pads">
+          <button type="button" class="pad" data-sound="snare" data-build="pop"><svg class="pad__art" viewBox="0 0 220 170" aria-hidden="true"><g filter="url(#sticker)">
   <path d="M30 60 L30 122 A80 18 0 0 0 190 122 L190 60 Z" fill="#c8323a"/>
   <path d="M30 60 L30 122 A80 18 0 0 0 190 122 L190 60" fill="none" stroke="#17161a" stroke-width="3.5" stroke-linejoin="round"/>
   <path d="M44 72 v40 M70 76 v42 M96 78 v44 M124 78 v44 M150 76 v42 M176 72 v40" stroke="#ff7b80" stroke-width="2" opacity=".55"/>
@@ -262,7 +217,7 @@
   <ellipse cx="110" cy="60" rx="77" ry="16" fill="none" stroke="#17161a" stroke-width="1.5"/>
   <g stroke-linecap="round"><path d="M60 22 L150 58" stroke="#17161a" stroke-width="9"/><path d="M60 22 L150 58" stroke="#e8c38a" stroke-width="5"/><path d="M160 18 L82 56" stroke="#17161a" stroke-width="9"/><path d="M160 18 L82 56" stroke="#e8c38a" stroke-width="5"/></g>
 </g></svg><span>Snare</span></button>
-        <button type="button" class="pad" data-sound="timpani"><svg class="pad__art" viewBox="0 0 200 200" aria-hidden="true"><g filter="url(#sticker)">
+          <button type="button" class="pad" data-sound="timpani" data-build="pop"><svg class="pad__art" viewBox="0 0 200 200" aria-hidden="true"><g filter="url(#sticker)">
   <g stroke="#17161a" stroke-width="5" stroke-linecap="round"><path d="M70 142 L50 186 M130 142 L150 186 M100 150 V188"/></g>
   <g stroke="#9aa3ae" stroke-width="3" stroke-linecap="round"><path d="M70 142 L50 186 M130 142 L150 186 M100 150 V188"/></g>
   <rect x="78" y="180" width="44" height="10" rx="3" fill="#3d3b44" stroke="#17161a" stroke-width="2.5"/>
@@ -276,7 +231,7 @@
   <ellipse cx="100" cy="52" rx="84" ry="21" fill="none" stroke="#17161a" stroke-width="2.5"/>
   <g stroke-linecap="round"><path d="M128 18 L104 46" stroke="#17161a" stroke-width="6"/><path d="M128 18 L104 46" stroke="#e8c38a" stroke-width="3"/><circle cx="102" cy="48" r="7" fill="#f6f2e8" stroke="#17161a" stroke-width="2.5"/></g>
 </g></svg><span>Timpani</span></button>
-        <button type="button" class="pad" data-sound="triangle"><svg class="pad__art" viewBox="0 0 190 190" aria-hidden="true"><g filter="url(#sticker)">
+          <button type="button" class="pad" data-sound="triangle" data-build="pop"><svg class="pad__art" viewBox="0 0 190 190" aria-hidden="true"><g filter="url(#sticker)">
   <path d="M95 12 V38" stroke="#17161a" stroke-width="5" stroke-linecap="round"/>
   <path d="M95 12 V38" stroke="#f2e6c4" stroke-width="2.5" stroke-linecap="round"/>
   <circle cx="95" cy="12" r="6" fill="none" stroke="#17161a" stroke-width="3"/>
@@ -287,182 +242,155 @@
   <g stroke-linecap="round"><path d="M150 70 L112 122" stroke="#17161a" stroke-width="8"/><path d="M150 70 L112 122" stroke="#9aa3ae" stroke-width="4"/></g>
   <g fill="#ffe066" stroke="#17161a" stroke-width="2"><path d="M166 104 l4 8 8 1 -6 6 2 8 -8 -4 -8 4 2 -8 -6 -6 8 -1Z"/></g>
 </g></svg><span>Triangle</span></button>
+        </div>
       </div>
     </div>
 
     <div class="music__side">
-      <div class="scrap note note--pink" data-drag style="--r:3deg">
-        <p><b>Soundshine</b>: I play guitar, bass and drums with a student nonprofit band. We perform monthly at farmers markets and senior homes and raise money for families in need.</p>
-      </div>
-      <div class="scrap note note--mint" data-drag style="--r:-4deg">
-        <p><b>Tri City Band Corps</b>: I was the Recruitment Officer (2025–26) for a student-run drum corps that marches in community parades.</p>
-      </div>
+      <div class="card note" data-build="drag"><p><b>Soundshine</b>: I play guitar, bass and drums with a student nonprofit band. We perform monthly at farmers markets and senior homes and raise money for families in need.</p></div>
+      <div class="card note" data-build="drag"><p><b>Tri City Band Corps</b>: I was the Recruitment Officer (2025–26) for a student-run drum corps that marches in community parades.</p></div>
     </div>
-
   </section>
 
-  <section class="spread spread--scouts" id="scouts" data-station="scouts" data-color="green" data-icon="i-scouts" aria-labelledby="h-scouts">
-    <header class="sign">
-      <h2 class="sign__name" id="h-scouts">Scouts</h2>
-      <p class="sign__sub">Troop 485 · since 2021</p>
+  <section class="sec" id="scouts" data-sec="scouts" aria-labelledby="h-scouts">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">05 · Scouts</p>
+      <h2 class="sec__title" id="h-scouts" data-build="type" data-chars>Scouts</h2>
+      <p class="sec__sub" data-build="type">Troop 485 · since 2021</p>
     </header>
 
-    <div class="sheet sheet--kraft scouts__page">
-      <p class="lede">I was elected <b>Senior Patrol Leader</b> (Feb–Aug 2025). I led troop meetings, coordinated conferences and community events, and built ties with our Cub Scout pack and other troops.</p>
-      <span class="washi washi--coral" style="--r:4deg; --x:62%;"></span>
-      <p>Before that I was Assistant SPL, Troop Guide, Patrol Leader, Instructor and Librarian, teaching younger Scouts outdoor skills. I was also elected to the <b>Order of the Arrow</b>, Scouting's national honor society.</p>
+    <div class="scouts__grid">
+      <div class="scouts__text">
+        <p class="lede" data-build="type">I was elected <b>Senior Patrol Leader</b> (Feb–Aug 2025). I led troop meetings, coordinated conferences and community events, and built ties with our Cub Scout pack and other troops.</p>
+        <p data-build="type">Before that I was Assistant SPL, Troop Guide, Patrol Leader, Instructor and Librarian, teaching younger Scouts outdoor skills. I was also elected to the <b>Order of the Arrow</b>, Scouting's national honor society.</p>
+      </div>
+      <p class="card sash" data-build="drag"><span>Order of the Arrow</span><small>elected by fellow Scouts</small></p>
     </div>
 
-    <div class="scrap sash taped" data-drag style="--r:7deg"><span>Order of the Arrow</span><small>elected by fellow Scouts</small></div>
-
-    <ol class="ranks" aria-label="Rank path">
-      <li class="rank"><span class="patch">Scout</span></li>
-      <li class="rank"><span class="patch">Tenderfoot</span></li>
-      <li class="rank"><span class="patch">Second Class</span></li>
-      <li class="rank"><span class="patch">First Class</span></li>
-      <li class="rank"><span class="patch">Star</span></li>
-      <li class="rank rank--now"><span class="patch">Life</span></li>
-      <li class="rank rank--next"><span class="patch">Eagle</span><span class="hand rank__note">in progress...</span></li>
+    <ol class="ranks card" data-build="frame" aria-label="Rank path">
+      <li class="rank" data-build="pop"><span>Scout</span></li>
+      <li class="rank" data-build="pop"><span>Tenderfoot</span></li>
+      <li class="rank" data-build="pop"><span>Second Class</span></li>
+      <li class="rank" data-build="pop"><span>First Class</span></li>
+      <li class="rank" data-build="pop"><span>Star</span></li>
+      <li class="rank rank--now" data-build="pop"><span>Life</span></li>
+      <li class="rank rank--next" data-build="pop"><span>Eagle</span><small>in progress...</small></li>
     </ol>
-
   </section>
 
-  <section class="spread spread--court" id="court" data-station="court" data-color="indigo" data-icon="i-court" aria-labelledby="h-court">
-    <header class="sign">
-      <h2 class="sign__name" id="h-court">Court &amp; Canvas</h2>
-      <p class="sign__sub">Mock Trial · Canvas for Change</p>
+  <section class="sec" id="court" data-sec="court" aria-labelledby="h-court">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">06 · Court &amp; Canvas</p>
+      <h2 class="sec__title" id="h-court" data-build="type" data-chars>Court &amp; Canvas</h2>
+      <p class="sec__sub" data-build="type">Mock Trial · Canvas for Change</p>
     </header>
 
-    <div class="court__layout">
-      <div class="scrap docket taped" data-drag style="--r:-3deg">
-        <p class="docket__head">Mock Trial · Team Member since 2025</p>
-        <dl>
+    <div class="court__grid">
+      <div class="card docket" data-build="frame">
+        <p class="card__eyebrow" data-build="type">Mock Trial · Team Member since 2025</p>
+        <dl data-build="type">
           <div><dt>Providence Cup, 2026–27</dt><dd>Witness. Our team was named <b>Rookie Team Finalist</b>.</dd></div>
           <div><dt>County competition, 2025–26</dt><dd>Bailiff.</dd></div>
         </dl>
       </div>
 
-      <div class="sheet sheet--grid canvas__page">
-        <span class="washi washi--yellow" style="--r:-5deg; --x:20%;"></span>
-        <p class="lede">I founded <b>Canvas for Change</b> (2025–26), a nonprofit offering free art programs and art-supply donation drives for students in grades 3–8. I set its mission and led its early planning.</p>
-        <div class="crayons" role="group" aria-label="Pick a color for your cursor trail">
-          <p class="hand">pick a crayon for your cursor trail:</p>
-          <button type="button" class="crayon" style="--c:#d6262f" data-trail="#d6262f" aria-pressed="true"><span class="sr">Red</span></button>
-          <button type="button" class="crayon" style="--c:#2546a8" data-trail="#2546a8" aria-pressed="false"><span class="sr">Indigo</span></button>
-          <button type="button" class="crayon" style="--c:#1f8a5a" data-trail="#1f8a5a" aria-pressed="false"><span class="sr">Green</span></button>
-          <button type="button" class="crayon" style="--c:#f2a900" data-trail="#f2a900" aria-pressed="false"><span class="sr">Marigold</span></button>
-          <button type="button" class="crayon" style="--c:#e0569b" data-trail="#e0569b" aria-pressed="false"><span class="sr">Pink</span></button>
+      <div class="card canvas" data-build="frame">
+        <p class="lede" data-build="type">I founded <b>Canvas for Change</b> (2025–26), a nonprofit offering free art programs and art-supply donation drives for students in grades 3–8. I set its mission and led its early planning.</p>
+        <div class="swatches" role="group" aria-label="Pick a color for your cursor">
+          <p class="card__eyebrow">pick a color for your cursor:</p>
+          <button type="button" class="swatch" style="--c:#ff5a5f" data-you="#ff5a5f" aria-pressed="true"><span class="sr">Red</span></button>
+          <button type="button" class="swatch" style="--c:#6e8bff" data-you="#6e8bff" aria-pressed="false"><span class="sr">Indigo</span></button>
+          <button type="button" class="swatch" style="--c:#3ddc97" data-you="#3ddc97" aria-pressed="false"><span class="sr">Green</span></button>
+          <button type="button" class="swatch" style="--c:#ffc233" data-you="#ffc233" aria-pressed="false"><span class="sr">Marigold</span></button>
+          <button type="button" class="swatch" style="--c:#ff6fb5" data-you="#ff6fb5" aria-pressed="false"><span class="sr">Pink</span></button>
         </div>
       </div>
     </div>
-
   </section>
 
-  <section class="spread spread--code" id="code" data-station="code" data-color="red" data-icon="i-code" aria-labelledby="h-code">
-    <header class="sign">
-      <h2 class="sign__name" id="h-code">Code</h2>
-      <p class="sign__sub">Java in AP CS A · Swift · TypeScript</p>
+  <section class="sec" id="code" data-sec="code" aria-labelledby="h-code">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">07 · Code</p>
+      <h2 class="sec__title" id="h-code" data-build="type" data-chars>Code</h2>
+      <p class="sec__sub" data-build="type">Java in AP CS A · Swift · TypeScript</p>
     </header>
+    <p class="lede" data-build="type">Things I've built:</p>
 
-    <p class="code__intro hand">things I've built (tap a receipt to print the rest)</p>
-    <ul class="receipts">
-      <li>
-        <div class="scrap receipt receipt--print" style="--r:-2deg">
-          <button class="receipt__tap" type="button" aria-expanded="false" aria-controls="rc-vibe">
-            <span class="receipt__shop">VIBE THEATER</span>
-            <span class="receipt__line"><span>Mac app + web</span><span>open source</span></span>
-          </button>
-          <span class="receipt__more" id="rc-vibe" inert>
-            <span>A vibe-coding LARP interface that shows a fake AI code editor where code types itself, agents chat and terminals scroll while you do nothing, plus a hover-to-expand notch that only appears when you’re in other apps and plays an 8-bit chime whenever one of your real Claude chats finishes.</span>
-            <a class="receipt__total receipt__link" href="https://github.com/KevinOU22/vibe-theater" rel="noopener" target="_blank"><span>SEE IT ON GITHUB</span><svg class="go" aria-hidden="true"><use href="#i-go"/></svg></a>
-          </span>
-        </div>
+    <ul class="projects">
+      <li class="card project" data-build="frame">
+        <p class="project__meta"><span>Mac app + web</span><span>open source</span></p>
+        <h3 class="project__name" data-build="type" data-chars>Vibe Theater</h3>
+        <p data-build="type">A vibe-coding LARP interface that shows a fake AI code editor where code types itself, agents chat and terminals scroll while you do nothing, plus a hover-to-expand notch that only appears when you’re in other apps and plays an 8-bit chime whenever one of your real Claude chats finishes.</p>
+        <a class="project__link" href="https://github.com/KevinOU22/vibe-theater" rel="noopener" target="_blank">See it on GitHub <svg aria-hidden="true"><use href="#i-go"/></svg></a>
       </li>
-      <li>
-        <div class="scrap receipt receipt--print" style="--r:2.5deg">
-          <button class="receipt__tap" type="button" aria-expanded="false" aria-controls="rc-pulse">
-            <span class="receipt__shop">PULSE ISLAND</span>
-            <span class="receipt__line"><span>Claude Code panel</span><span>open source</span></span>
-          </button>
-          <span class="receipt__more" id="rc-pulse" inert>
-            <span>A live side panel that shows what Claude is really doing: tokens, tool calls, files touched, and usage limits. Each of my chats gets a little sprout on an island that bounces while it works, falls asleep when it's quiet, and holds up a “?” when it needs me.</span>
-            <a class="receipt__total receipt__link" href="https://github.com/KevinOU22/pulse-island" rel="noopener" target="_blank"><span>SEE IT ON GITHUB</span><svg class="go" aria-hidden="true"><use href="#i-go"/></svg></a>
-          </span>
-        </div>
+      <li class="card project" data-build="frame">
+        <p class="project__meta"><span>Claude Code panel</span><span>open source</span></p>
+        <h3 class="project__name" data-build="type" data-chars>Pulse Island</h3>
+        <p data-build="type">A live side panel that shows what Claude is really doing: tokens, tool calls, files touched, and usage limits. Each of my chats gets a little sprout on an island that bounces while it works, falls asleep when it's quiet, and holds up a “?” when it needs me.</p>
+        <a class="project__link" href="https://github.com/KevinOU22/pulse-island" rel="noopener" target="_blank">See it on GitHub <svg aria-hidden="true"><use href="#i-go"/></svg></a>
       </li>
-      <li>
-        <div class="scrap receipt receipt--print" style="--r:-1deg">
-          <button class="receipt__tap" type="button" aria-expanded="false" aria-controls="rc-study">
-            <span class="receipt__shop">STUDY MAP</span>
-            <span class="receipt__line"><span>Claude skill</span><span>open source</span></span>
-          </button>
-          <span class="receipt__more" id="rc-study" inert>
-            <span>It turns any study guide into an interactive study app: a linked map, a timeline, flashcards, and AI-checked free response.</span>
-            <a class="receipt__total receipt__link" href="https://github.com/KevinOU22/study-map-skill" rel="noopener" target="_blank"><span>SEE IT ON GITHUB</span><svg class="go" aria-hidden="true"><use href="#i-go"/></svg></a>
-          </span>
-        </div>
+      <li class="card project" data-build="frame">
+        <p class="project__meta"><span>Claude skill</span><span>open source</span></p>
+        <h3 class="project__name" data-build="type" data-chars>Study Map</h3>
+        <p data-build="type">It turns any study guide into an interactive study app: a linked map, a timeline, flashcards, and AI-checked free response.</p>
+        <a class="project__link" href="https://github.com/KevinOU22/study-map-skill" rel="noopener" target="_blank">See it on GitHub <svg aria-hidden="true"><use href="#i-go"/></svg></a>
       </li>
     </ul>
-
   </section>
 
-  <section class="spread spread--photos" id="photos" data-station="photos" data-color="indigo" data-icon="i-photo" aria-labelledby="h-photos">
-    <header class="sign">
-      <h2 class="sign__name" id="h-photos">Photos</h2>
-      <p class="sign__sub">Photographic Design Studio Honors</p>
+  <section class="sec" id="photos" data-sec="photos" aria-labelledby="h-photos">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">08 · Photos</p>
+      <h2 class="sec__title" id="h-photos" data-build="type" data-chars>Photos</h2>
+      <p class="sec__sub" data-build="type">Photographic Design Studio Honors</p>
     </header>
+    <p class="lede" data-build="type">I'm in Photographic Design Studio Honors this year. My recent work includes the <b>Behold</b> project, and I'm choosing photos for a Scholastic Art &amp; Writing Awards entry.</p>
+    <p class="photos__hint">drag the prints around</p>
 
-    <p class="photos__intro">I'm in Photographic Design Studio Honors this year. My recent work includes the <b>Behold</b> project, and I'm choosing photos for a Scholastic Art &amp; Writing Awards entry.</p>
-    <p class="hand photos__hint">drag the prints around</p>
-
-    <div class="prints sheet sheet--kraft">
-      <figure class="scrap print" data-drag style="--r:-4deg"><img class="print__img photo" src="assets/photos/behold-cranes.jpg" width="768" height="1024" alt="Grey paper cranes hanging at different depths, the far ones blurred into soft light" loading="lazy" draggable="false" style="--pos: 50% 40%"><figcaption class="hand">Behold project</figcaption></figure>
-      <figure class="scrap print print--wide" data-drag style="--r:3deg"><img class="print__img photo" src="assets/photos/scholastic-lake.jpg" width="1086" height="724" alt="A wooden dock on a still lake at dusk, pink clouds over dark mountains with snow on the far peaks" loading="lazy" draggable="false" style="--pos: 50% 50%"><figcaption class="hand">for Scholastic</figcaption></figure>
-      <figure class="scrap print" data-drag style="--r:-1deg"><img class="print__img photo" src="assets/photos/japan-shinkansen.jpg" width="1161" height="1400" alt="A shinkansen nose waiting at an elevated platform under steel canopy beams and overhead wires" loading="lazy" draggable="false" style="--pos: 55% 62%"><figcaption class="hand">Japan, summer 2026</figcaption></figure>
-      <figure class="scrap print print--tall" data-drag style="--r:5deg"><img class="print__img photo" src="assets/photos/studio-columns.jpg" width="768" height="1024" alt="Kevin leaning against a stone column in a long colonnade, looking up, a Canon camera hanging from his hand" loading="lazy" draggable="false" style="--pos: 50% 50%"><figcaption class="hand">on a photo shoot</figcaption></figure>
+    <div class="prints">
+      <figure class="shot print" data-build="img" data-userdrag><img src="assets/photos/behold-cranes.jpg" width="768" height="1024" alt="Grey paper cranes hanging at different depths, the far ones blurred into soft light" loading="lazy" draggable="false" style="object-position: 50% 40%"><figcaption>Behold project</figcaption></figure>
+      <figure class="shot print print--wide" data-build="img" data-userdrag><img src="assets/photos/scholastic-lake.jpg" width="1086" height="724" alt="A wooden dock on a still lake at dusk, pink clouds over dark mountains with snow on the far peaks" loading="lazy" draggable="false"><figcaption>for Scholastic</figcaption></figure>
+      <figure class="shot print" data-build="img" data-userdrag><img src="assets/photos/japan-shinkansen.jpg" width="1161" height="1400" alt="A shinkansen nose waiting at an elevated platform under steel canopy beams and overhead wires" loading="lazy" draggable="false" style="object-position: 55% 62%"><figcaption>Japan, summer 2026</figcaption></figure>
+      <figure class="shot print print--tall" data-build="img" data-userdrag><img src="assets/photos/studio-columns.jpg" width="768" height="1024" alt="Kevin leaning against a stone column in a long colonnade, looking up, a Canon camera hanging from his hand" loading="lazy" draggable="false"><figcaption>on a photo shoot</figcaption></figure>
     </div>
-
   </section>
 
-  <section class="spread spread--findme" id="findme" data-station="findme" data-color="red" data-icon="i-post" aria-labelledby="h-findme">
-    <header class="sign">
-      <h2 class="sign__name" id="h-findme">Find me</h2>
-      <p class="sign__sub">Santa Clara, CA</p>
+  <section class="sec" id="findme" data-sec="findme" aria-labelledby="h-findme">
+    <header class="sec__head">
+      <p class="sec__tag" aria-hidden="true">09 · Find me</p>
+      <h2 class="sec__title" id="h-findme" data-build="type" data-chars>Find me</h2>
+      <p class="sec__sub" data-build="type">Santa Clara, CA</p>
     </header>
 
-    <div class="postcard">
-      <div class="postcard__msg">
-        <figure class="postcard__photo">
-          <img class="photo" src="assets/photos/headshot.jpg" width="724" height="1086" alt="Headshot of Kevin in a navy suit and striped tie, smiling, with pink stadium lights behind him" loading="lazy" style="--pos: 50% 22%">
-          <figcaption class="hand">the formal version</figcaption>
-        </figure>
-        <p class="hand postcard__write">Thanks for flipping through my journal. Say hi anywhere below. I'm always up for talking business, MUN, music, or whatever you're building.</p>
-        <p class="hand postcard__sign">Kevin</p>
-      </div>
-      <div class="postcard__addr">
-        <div class="postage" aria-hidden="true"><span>KO</span><small>SANTA CLARA</small></div>
+    <div class="contact card" data-build="frame">
+      <figure class="shot contact__photo" data-build="img">
+        <img src="assets/photos/headshot.jpg" width="724" height="1086" alt="Headshot of Kevin in a navy suit and striped tie, smiling, with pink stadium lights behind him" loading="lazy" style="object-position: 50% 22%">
+        <figcaption>the formal version</figcaption>
+      </figure>
+      <div class="contact__body">
+        <p class="contact__msg" data-build="type">Thanks for scrolling through. Say hi anywhere below. I'm always up for talking business, MUN, music, or whatever you're building.</p>
+        <p class="contact__sign" data-build="type" data-chars>Kevin</p>
         <ul class="addr">
-          <li><span class="addr__k">LinkedIn</span><a href="https://www.linkedin.com/in/kevin-o-841841398" rel="noopener" target="_blank">kevin-o-841841398</a></li>
-          <li><span class="addr__k">GitHub</span><a href="https://github.com/KevinOU22" rel="noopener" target="_blank">KevinOU22</a></li>
-          <li><span class="addr__k">Email</span><a href="mailto:kevinouzhou@gmail.com">kevinouzhou@gmail.com</a></li>
-          <li><span class="addr__k">Instagram</span><a href="https://www.instagram.com/iamkevin22_/" rel="noopener" target="_blank">@iamkevin22_</a></li>
-          <li><span class="addr__k">DECA team</span><a href="https://www.instagram.com/deca.3.skm/" rel="noopener" target="_blank">@deca.3.skm</a></li>
-          <li><span class="addr__k">Business</span><a href="https://www.instagram.com/official.bbcproductions/" rel="noopener" target="_blank">@official.bbcproductions</a></li>
+          <li data-build="pop"><span class="addr__k">LinkedIn</span><a href="https://www.linkedin.com/in/kevin-o-841841398" rel="noopener" target="_blank">kevin-o-841841398</a></li>
+          <li data-build="pop"><span class="addr__k">GitHub</span><a href="https://github.com/KevinOU22" rel="noopener" target="_blank">KevinOU22</a></li>
+          <li data-build="pop"><span class="addr__k">Email</span><a href="mailto:kevinouzhou@gmail.com">kevinouzhou@gmail.com</a></li>
+          <li data-build="pop"><span class="addr__k">Instagram</span><a href="https://www.instagram.com/iamkevin22_/" rel="noopener" target="_blank">@iamkevin22_</a></li>
+          <li data-build="pop"><span class="addr__k">DECA team</span><a href="https://www.instagram.com/deca.3.skm/" rel="noopener" target="_blank">@deca.3.skm</a></li>
+          <li data-build="pop"><span class="addr__k">Business</span><a href="https://www.instagram.com/official.bbcproductions/" rel="noopener" target="_blank">@official.bbcproductions</a></li>
         </ul>
       </div>
     </div>
-
   </section>
 
-  <footer class="colophon">
+  <footer class="foot">
     <p>Kevin Ou · Santa Clara, CA · <span class="num" data-year>2026</span></p>
+    <button type="button" class="foot__rebuild" data-rebuild>Watch it build again</button>
   </footer>
 </main>
 
-<canvas class="trail" aria-hidden="true"></canvas>
-<canvas class="confetti" aria-hidden="true"></canvas>
+<div class="crew" aria-hidden="true"></div>
 <p class="sr" aria-live="polite" data-announce></p>
 
-<script src="assets/main.js?v=9" defer></script>
+<script src="assets/main.js?v=20" defer></script>
 </body>
 </html>

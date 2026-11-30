@@ -24,7 +24,7 @@ This is Kevin Ou's personal website. It is one page that shows who he is: a Vall
 
 ## Positioning
 
-The site works like a personal scrapbook rather than a resume template. His range is wide: DECA business plans, Model UN leadership, Scouts, a symphony tour of Japan, nonprofits, coding projects, and photography. That range is the point, so it is shown as collected pieces of a life, not as a list.
+The site is a dark design canvas that gets built live as you scroll, by a crew of colored cursors that are all Kevin ("Kevin · snare", "Kevin · delegate"), rather than a resume template. His range is wide: DECA business plans, Model UN leadership, Scouts, a symphony tour of Japan, nonprofits, coding projects, and photography. That range is the point, so it is shown as collected pieces of a life, not as a list.
 
 ## Operating Context
 
@@ -36,8 +36,9 @@ The site works like a personal scrapbook rather than a resume template. His rang
 These are requirements the user stated:
 
 - one page
-- a custom cursor trail that feels cool
-- a scrapbook aesthetic
+- dark theme
+- a crew of multiplayer-style cursors (about 30 on desktop) that type, drag, and draw each section into place as it scrolls in
+- when scrolling stops, the crew runs to one spot (the visitor's pointer) and huddles; scrolling again bursts them back out
 - interaction everywhere: most elements should react to hover, click, or drag
 
 Constraints:
@@ -137,5 +138,5 @@ Still absent, and not to be fabricated: quotes or testimonials.
 
 ## Accessibility & Inclusion
 
-- Respect `prefers-reduced-motion`: the cursor trail and big motion turn off or calm down.
+- Respect `prefers-reduced-motion`: the crew and build animation are off and everything shows at once. Visitors can also switch the crew off from the header.
 - Content stays readable and navigable by keyboard, and no fact is locked behind a hover-only interaction.
