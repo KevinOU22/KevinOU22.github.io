@@ -175,7 +175,7 @@
     "court/witness", "deca/solviva.plan", "scouts/patrol-leader", "photo/scholastic.jpg", "code/ap-csa.java",
     "music/drums.mid", "deca/roleplay.md", "school/ap-calc-ab", "music/triangle.wav", "scouts/librarian",
     "tri-city/recruiter", "school/ap-physics-1", "scouts/order-of-the-arrow", "school/apush", "tour/japan-2026"];
-  const N = innerWidth < 760 ? 14 : 30;
+  const N = innerWidth < 760 ? 8 : 14;
   const colorAt = (i) => `hsl(${Math.round((i * 137.508 + 8) % 360)} 92% 67%)`;
 
   // header avatars
@@ -227,7 +227,7 @@
     if (t.junk) { t.junk.forEach((j) => j.remove()); t.junk = null; }
   }
   function reset(t) {
-    t.state = "pending"; t.abort = false; t.cur = null;
+    t.state = "pending"; t.abort = false; t.cur = null; t.gen = (t.gen || 0) + 1;
     t.el.classList.remove("is-built");
     if (t.units) t.units.forEach((u) => u.classList.remove("on"));
     stage(t);
@@ -253,7 +253,7 @@
       this.k = rand(150, 260); this.z = rand(.7, .86); this.speed = rand(.8, 1.25);
       this.tw = null; this.follow = null; this.onFrame = null;
       this.busy = false; this.nextWander = now() + rand(0, 400);
-      this.slot = { x: 0, y: 0 };
+      this.side = i % 2 ? 1 : -1;
     }
     go(to, opt = {}) {
       this.cancel();
@@ -261,13 +261,24 @@
       const dx = end[0] - fx, dy = end[1] - fy, dist = Math.hypot(dx, dy);
       const bend = rand(-.22, .22);
       const cx = fx + dx / 2 - dy * bend, cy = fy + dy / 2 + dx * bend;
-      const dur = clamp(220 + dist * .5, 240, 1100) * (opt.mul || 1) / this.speed;
+      const dur = clamp(320 + dist * .7, 380, 1500) * (opt.mul || 1) / this.speed;
       return new Promise((resolve) => { this.tw = { fx, fy, cx, cy, to, t0: now(), dur, resolve, dy: 0 }; });
     }
     cancel() { if (this.tw) { const r = this.tw.resolve; this.tw = null; r(); } }
     typing(on) { this.el.classList.toggle("is-typing", on); }
     down(on) { this.el.classList.toggle("is-down", on); }
     update(dt, t) {
+      if (this.path) {
+        // a swoop along a cubic curve, in screen coordinates so it rides along with scrolling
+        const P = this.path, q = clamp((t - P.t0) / P.dur, 0, 1), e = P.ease(q), u = 1 - e;
+        const [A, B, C, D] = P.pts;
+        const x = u * u * u * A[0] + 3 * u * u * e * B[0] + 3 * u * e * e * C[0] + e * e * e * D[0] + scrollX;
+        const y = u * u * u * A[1] + 3 * u * u * e * B[1] + 3 * u * e * e * C[1] + e * e * e * D[1] + scrollY;
+        this.vx = (x - this.x) / dt; this.vy = (y - this.y) / dt;
+        this.x = this.gx = x; this.y = this.gy = y;
+        this.clipX = slit.x + scrollX;
+        if (q >= 1) { this.path = null; this.vx = this.vy = 0; if (P.done) P.done(); }
+      } else {
       if (this.follow) { const p = this.follow(); this.gx = p[0]; this.gy = p[1]; }
       else if (this.tw) {
         const w = this.tw, p = clamp((t - w.t0) / w.dur, 0, 1);
@@ -283,6 +294,7 @@
       const sp = Math.hypot(this.vx, this.vy), MAX = 3200;
       if (sp > MAX) { this.vx *= MAX / sp; this.vy *= MAX / sp; }
       this.x += this.vx * dt; this.y += this.vy * dt;
+      }
       this.el.style.transform = `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0)`;
       // passing through the slit: hide whatever part is left of the line
       if (this.clipX != null) {
@@ -319,7 +331,7 @@
       c.typing(true);
       const caret = mk("caret", c.color); (t.junk = t.junk || []).push(caret);
       const chars = t.el.hasAttribute("data-chars");
-      const dur = chars ? clamp(u.length * 75, 320, 950) : clamp(u.length * 48, 450, 2300);
+      const dur = chars ? clamp(u.length * 120, 500, 1500) : clamp(u.length * 90, 800, 3600);
       const t0 = now(); let i = 0, last = first;
       c.follow = () => [last[0] + 5, last[1] + last[2] / 2];
       while (i < u.length) {
@@ -343,7 +355,7 @@
       const sel = mk("sel", c.color); (t.junk = t.junk || []).push(sel);
       const dim = document.createElement("span"); dim.className = "sel__dim"; sel.appendChild(dim);
       c.onFrame = () => { box(sel, r.l, r.t, c.x, c.y); dim.textContent = `${Math.round(Math.abs(c.x - r.l))} × ${Math.round(Math.abs(c.y - r.t))}`; };
-      await c.go(() => { const q = docRect(t.el); return [q.r, q.b]; }, { mul: 1.15 });
+      await c.go(() => { const q = docRect(t.el); return [q.r, q.b]; }, { mul: 1.6 });
       c.onFrame = null;
       if (t.abort) return;
       c.down(false);
@@ -370,7 +382,7 @@
         const left = Math.hypot(tx - c.x, ty - c.y) / total;
         el.style.setProperty("--br", (br * clamp(left, 0, 1)).toFixed(2) + "deg");
       };
-      await c.go(() => [tx, ty], { mul: 1.3 });
+      await c.go(() => [tx, ty], { mul: 1.7 });
       c.onFrame = null;
       if (t.abort) return;
       c.down(false);
@@ -398,7 +410,7 @@
         el.style.clipPath = `inset(0 ${(r.w - w).toFixed(1)}px ${(r.h - h).toFixed(1)}px 0 round 16px)`;
         box(sel, r.l, r.t, c.x, c.y);
       };
-      await c.go(() => [r.r, r.b], { mul: 1.35 });
+      await c.go(() => [r.r, r.b], { mul: 1.8 });
       c.onFrame = null;
       if (t.abort) return;
       c.down(false);
@@ -425,9 +437,12 @@
 
   async function run(t, c) {
     t.state = "run"; t.cur = c; c.busy = true;
-    await wait(rand(0, 260));
+    const gen = t.gen;
+    c.el.classList.remove("is-idle");
+    await wait(rand(150, 500));
     try { if (!t.abort && KIND[t.kind]) await KIND[t.kind](t, c); } catch (e) { /* keep going */ }
     c.onFrame = null; c.follow = null; c.typing(false); c.down(false);
+    if (t.gen !== gen) { c.busy = false; return; } // the page was reset while this ran
     finish(t);
     t.cur = null; c.busy = false;
     c.nextWander = now() + rand(120, 520);
@@ -437,20 +452,34 @@
   const visible = (r) => r.bottom > 0 && r.top < innerHeight;
   function available() {
     const out = [];
-    secs.forEach((s) => {
-      if (!s.active) return;
-      s.tasks.forEach((t) => { if (t.state === "pending" && (!t.parent || t.parent.state === "done")) out.push(t); });
-    });
+    tasks.forEach((t) => { if (t.state === "pending" && t.inView && (!t.parent || t.parent.state === "done")) out.push(t); });
     return out;
   }
 
+  // Each piece only gets built once it's actually on screen (top 72% of the window).
+  // Pieces you've already scrolled past finish instantly; pieces below wait for you.
+  let scanN = 0;
+  function scanTasks() {
+    tasks.forEach((t) => {
+      if (t.state === "done") return;
+      const r = t.el.getBoundingClientRect();
+      t.inView = r.top < innerHeight * .72 && r.bottom > 70;
+      if (r.bottom < 0 || (t.state === "run" && r.top > innerHeight)) {
+        t.abort = true;
+        if (t.cur) { t.cur.onFrame = null; t.cur.follow = null; t.cur.cancel(); }
+        finish(t);
+      }
+    });
+  }
+
+  const MAX_BUSY = small ? 3 : 5; // only a few build at once; the rest wait at the edges
   function dispatch() {
     const list = available();
     if (!list.length) return false;
     if (huddled) unhuddle();
     let started = 0;
     for (const t of list) {
-      if (started >= 3) break;
+      if (started >= 1 || crew.filter((m) => m.busy && !m.held).length >= MAX_BUSY) break;
       const r = docRect(t.el), cx = r.l + r.w / 2, cy = r.t + r.h / 2;
       let best = null, bd = Infinity;
       crew.forEach((c) => { if (c.busy) return; const d = Math.hypot(c.x - cx, c.y - cy); if (d < bd) { bd = d; best = c; } });
@@ -460,27 +489,22 @@
     return true;
   }
 
-  function wanderTarget() {
-    const pick = Math.random();
-    const top = scrollY + 76, h = innerHeight - 100;
-    if (pick < .65) {
-      const built = tasks.filter((t) => t.state === "done" && (t.kind !== "type" || (t.units && t.units.length > 3)));
-      for (let k = 0; k < 6 && built.length; k++) {
-        const t = built[(Math.random() * built.length) | 0], r = docRect(t.el);
-        if (r.b < top || r.t > top + h || !r.w) continue;
-        return [r.l + r.w * rand(.1, .9), clamp(r.t + r.h * rand(.1, .9), top, top + h)];
-      }
-    }
-    return [scrollX + rand(24, innerWidth - 60), top + rand(0, h)];
+  // Cursors with nothing to do park along the left and right edges, tags tucked away,
+  // so they never sit on top of what you're reading.
+  function edgeTarget(c) {
+    const top = scrollY + 84, h = innerHeight - 130, vw = document.documentElement.clientWidth;
+    const x = c.side < 0 ? rand(6, small ? 10 : 26) : vw - rand(small ? 22 : 30, small ? 26 : 46);
+    return [scrollX + x, top + rand(0, h)];
   }
 
   function wander(c, t) {
     if (c.busy || huddled) return;
     const off = c.y < scrollY - 30 || c.y > scrollY + innerHeight + 30;
     if (t < c.nextWander && !(off && !c.tw)) return;
-    const p = wanderTarget();
-    c.go(() => p, { mul: rand(1.2, 1.9) });
-    c.nextWander = t + rand(1400, 4200);
+    const p = edgeTarget(c);
+    c.el.classList.add("is-idle");
+    c.go(() => p, { mul: rand(1.1, 1.6) });
+    c.nextWander = t + rand(3000, 7000);
   }
 
   // ── the slit: when you stop scrolling a little opening appears, the crew
@@ -490,7 +514,7 @@
   slitEl.setAttribute("aria-hidden", "true");
   document.body.appendChild(slitEl);
   const slit = { x: 0, y: 0 };
-  let slitTimer = 0, admitQ = [], nextAdmit = 0, popTimers = [];
+  let slitTimer = 0, popTimers = [];
   function placeSlit() {
     slit.x = clamp(innerWidth * .08, 22, 120); slit.y = innerHeight * .55; slit.h = small ? 120 : 150;
     slitEl.style.left = slit.x + "px"; slitEl.style.top = slit.y + "px";
@@ -501,82 +525,80 @@
   const closeSlit = (ms) => { clearTimeout(slitTimer); slitTimer = setTimeout(() => slitEl.classList.remove("is-open"), ms); };
   const slitDoc = () => [slit.x + scrollX, slit.y + scrollY];
 
+  // Swoops: each cursor curves in toward the slit and shoots through it sideways from the right,
+  // back to back with no waiting; on the way out they shoot right and curve off to their edge.
+  const easeIn = (q) => q * q * (2.2 - 1.2 * q);   // gathers speed into the slit
+  const easeOut = (q) => 1 - Math.pow(1 - q, 3);   // fast out, settles at the edge
+  function swoopIn(c) {
+    const x0 = c.x - scrollX, y0 = c.y - scrollY, sx = slit.x, sy = slit.y;
+    const d = Math.hypot(sx - x0, sy - y0) || 1;
+    const side = Math.random() < .5 ? -1 : 1, bulge = side * rand(.2, .45) * d;
+    const nx = -(sy - y0) / d, ny = (sx - x0) / d;
+    const B = [x0 + (sx - x0) * .3 + nx * bulge, y0 + (sy - y0) * .3 + ny * bulge];
+    const C = [sx + clamp(d * .5, 90, 260), sy + rand(-8, 8)];
+    c.cancel(); c.follow = null;
+    c.el.classList.remove("is-idle");
+    c.path = {
+      pts: [[x0, y0], B, C, [sx - 60, sy]], t0: now(), dur: clamp(360 + d * .3, 420, 720), ease: easeIn,
+      done() {
+        c.inSlit = true; c.el.classList.add("is-in");
+        if (crew.every((m) => m.inSlit)) closeSlit(240);
+      }
+    };
+  }
+  function swoopOut(c) {
+    const sx = slit.x, sy = slit.y;
+    const dest = edgeTarget(c), dx = dest[0] - scrollX, dy = dest[1] - scrollY;
+    c.inSlit = false; c.held = true; c.busy = true; c.follow = null; c.cancel();
+    c.el.classList.remove("is-in");
+    c.el.classList.add("is-idle");
+    c.path = {
+      pts: [[sx - 36, sy], [sx + rand(110, 190), sy + rand(-12, 12)], [Math.max(dx, sx + 60) + rand(-40, 40), dy + (sy - dy) * rand(.15, .4)], [dx, dy]],
+      t0: now(), dur: rand(620, 860), ease: easeOut,
+      done() {
+        c.busy = false; c.held = false; c.k = rand(150, 240);
+        c.nextWander = now() + rand(3000, 6000);
+      }
+    };
+  }
+
   function huddle() {
     huddled = true;
     layer.classList.add("is-huddled");
     placeSlit(); openSlit();
-    admitQ = []; nextAdmit = 0;
     popTimers.forEach(clearTimeout); popTimers = [];
-    crew.forEach((c) => {
-      c.inSlit = false; c.diving = false; c.queued = false;
-      // a loose waiting spot to the right of the line, across its height
-      const half = slit.h / 2 - 14;
-      c.wait = { x: rand(36, small ? 150 : 230), y: rand(-half, half) };
-      setTimeout(() => {
-        if (!huddled) return;
-        c.cancel();
-        c.k = rand(60, 110);
-        c.follow = () => {
-          const [sx, sy] = slitDoc();
-          if (c.diving) {
-            if (!c.inSlit && c.x < sx - 34) {
-              c.inSlit = true; c.el.classList.add("is-in");
-              if (crew.every((m) => m.inSlit)) closeSlit(380);
-            }
-            return [sx - 70, sy + c.wait.y];
-          }
-          const wx = sx + c.wait.x, wy = sy + c.wait.y;
-          if (!c.queued && Math.hypot(c.x - wx, c.y - wy) < 30) { c.queued = true; admitQ.push(c); }
-          return [wx, wy];
-        };
-      }, rand(0, 260));
+    const sx = slit.x + scrollX, sy = slit.y + scrollY;
+    const order = crew.slice().sort((a, b) => Math.hypot(a.x - sx, a.y - sy) - Math.hypot(b.x - sx, b.y - sy));
+    let delay = 120;
+    order.forEach((c) => {
+      c.inSlit = false;
+      popTimers.push(setTimeout(() => { if (huddled) swoopIn(c); }, delay));
+      delay += rand(55, 90);
     });
-  }
-  // one cursor shoots in at a time, back to back, in the order they lined up
-  function admit(t) {
-    if (!huddled || !admitQ.length || t < nextAdmit) return;
-    const c = admitQ.shift();
-    c.diving = true; c.k = 600; c.clipX = slit.x + scrollX;
-    c.vx = -rand(1500, 2200); c.vy *= .2;
-    nextAdmit = t + rand(45, 80);
   }
 
   function unhuddle() {
     if (!huddled) return;
     huddled = false;
     layer.classList.remove("is-huddled");
-    admitQ = [];
-    const [sx, sy] = slitDoc();
-    const inside = crew.filter((c) => c.inSlit);
+    popTimers.forEach(clearTimeout); popTimers = [];
+    // anyone not inside yet just heads back to their edge
     crew.filter((c) => !c.inSlit).forEach((c) => {
-      // still on their way: scatter away from the opening
-      c.follow = null; c.diving = false; c.k = rand(150, 260);
-      let dx = c.x - sx, dy = c.y - sy, d = Math.hypot(dx, dy) || 1;
-      dx /= d; dy /= d;
-      const kick = rand(700, 1400);
-      c.vx += dx * kick; c.vy += dy * kick;
-      c.gx = c.x + dx * rand(80, 220); c.gy = c.y + dy * rand(80, 220);
-      c.nextWander = now() + rand(250, 900);
+      c.path = null; c.follow = null; c.k = rand(150, 240);
+      c.el.classList.add("is-idle");
+      c.nextWander = 0;
     });
+    const inside = crew.filter((c) => c.inSlit);
     if (!inside.length) { closeSlit(200); return; }
     openSlit();
-    let delay = 90;
+    let delay = 80;
     inside.forEach((c, i) => {
-      c.busy = true; // held inside until its turn
-      c.follow = () => slitDoc();
+      c.busy = true; c.held = true; // held inside until its turn
       popTimers.push(setTimeout(() => {
-        const [px, py] = slitDoc();
-        const lane = rand(-slit.h / 2 + 14, slit.h / 2 - 14);
-        // start just behind the line and shoot out to the right
-        c.x = px - 40; c.y = py + lane; c.clipX = px;
-        c.follow = null; c.diving = false; c.inSlit = false; c.k = rand(150, 240);
-        c.el.classList.remove("is-in");
-        c.vx = rand(1700, 2600); c.vy = rand(-260, 260);
-        c.gx = px + rand(170, small ? 260 : 460); c.gy = py + lane + rand(-150, 150);
-        c.busy = false; c.nextWander = now() + rand(450, 1000);
-        if (i === inside.length - 1) closeSlit(420);
+        swoopOut(c);
+        if (i === inside.length - 1) closeSlit(300);
       }, delay));
-      delay += rand(38, 70);
+      delay += rand(55, 85);
     });
   }
 
@@ -585,7 +607,6 @@
   let welcoming = root.classList.contains("welcoming"), startAt = 0, nudgeDone = false;
   const wFaces = $(".welcome__faces");
   for (let i = 0; i < Math.min(N, 12); i++) { const f = document.createElement("i"); f.style.background = colorAt(i); wFaces.appendChild(f); }
-  $("[data-welcome-count]").textContent = `${N} cursors, all of them me`;
   function stowAll() {
     huddled = true;
     layer.classList.add("is-huddled");
@@ -614,13 +635,7 @@
     const dt = Math.min(.033, prev ? (t - prev) / 1000 : .016); prev = t;
 
     if (!welcoming && t > startAt) {
-      secs.forEach((s) => {
-        const r = s.el.getBoundingClientRect();
-        const pending = s.tasks.some((x) => x.state !== "done");
-        s.active = r.top < innerHeight * .82 && r.bottom > innerHeight * .12;
-        if (s.active) s.started = true;
-        if (pending && ((s.started && !visible(r)) || (!s.started && r.bottom < 0))) finishSection(s);
-      });
+      if (scanN++ % 3 === 0) scanTasks();
 
       const working = dispatch() || crew.some((c) => c.busy);
       if (working) lastActive = t;
@@ -632,7 +647,6 @@
       }
     }
 
-    admit(t);
     crew.forEach((c) => {
       wander(c, t);
       c.update(dt, t);
@@ -648,7 +662,7 @@
     lastScroll = now();
     const dy = scrollY - lastSY; lastSY = scrollY;
     if (scrollY > 40 && nudge.classList.contains("is-on")) { nudge.classList.remove("is-on"); nudgeDone = true; }
-    if (huddled) unhuddle();
+    if (huddled && !welcoming) unhuddle();
     if (dy) crew.forEach((c) => {
       if (c.busy) return;
       c.y += dy; c.gy += dy;
@@ -709,16 +723,29 @@
   }
   crewBtn.addEventListener("click", () => setCrew(!crewOn));
 
+  // Build again: back to the welcome screen with a fresh, unbuilt page behind it
   $("[data-rebuild]").addEventListener("click", () => {
+    if (!crewOn) setCrew(true);
     tasks.forEach((t) => { t.abort = true; if (t.cur) t.cur.cancel(); });
-    crew.forEach((c) => { c.busy = false; c.onFrame = null; c.follow = null; });
-    layer.querySelectorAll(".sel, .caret").forEach((n) => n.remove());
-    scrollTo({ top: 0, behavior: "smooth" });
+    popTimers.forEach(clearTimeout); popTimers = [];
+    crew.forEach((c) => {
+      c.busy = false; c.held = false; c.path = null; c.onFrame = null; c.follow = null; c.cancel();
+      c.typing(false); c.down(false); c.clipX = null; c.el.style.clipPath = "";
+    });
+    layer.querySelectorAll(".sel, .caret, .ping").forEach((n) => n.remove());
+    welcoming = true;
+    root.classList.add("welcoming");
+    welcomeEl.classList.remove("is-gone");
+    nudge.classList.remove("is-on"); nudgeDone = false;
+    huddled = false; closeSlit(0);
     setTimeout(() => {
       tasks.forEach(reset);
-      secs.forEach((s) => { s.started = false; });
-      if (!crewOn) setCrew(true);
-    }, 700);
+      tasks.forEach((t) => { t.inView = false; });
+      root.style.scrollBehavior = "auto"; scrollTo(0, 0); root.style.scrollBehavior = "";
+      lastSY = scrollY;
+      stowAll();
+      $("[data-start]").focus({ preventScroll: true });
+    }, 520);
   });
 
   if (crewOn) {

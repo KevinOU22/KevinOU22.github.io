@@ -329,8 +329,17 @@ p { margin: 0 0 1em; color: var(--text-2); max-width: 62ch; }
 
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 96px 0 calc(40px + env(safe-area-inset-bottom)); font: 500 13px/1.4 var(--mono); color: var(--text-3); }
 .foot p { margin: 0; color: inherit; }
-.foot__rebuild { background: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 14px; cursor: pointer; color: var(--text-2); font: inherit; }
-.foot__rebuild:hover { color: var(--text); border-color: #4a5063; }
+.foot__rebuild {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px 0 20px;
+  background: var(--text); color: var(--bg); border: 0; border-radius: 999px; cursor: pointer;
+  font: 650 16px/1 var(--sans); letter-spacing: -.01em;
+  box-shadow: 0 0 0 6px rgba(255,255,255,.06);
+  transition: transform .2s var(--ease-out), box-shadow .3s;
+}
+.foot__rebuild svg { width: 18px; height: 18px; transition: transform .5s var(--ease-out); }
+.foot__rebuild:hover { transform: translateY(-1px); box-shadow: 0 0 0 8px rgba(255,255,255,.09); }
+.foot__rebuild:hover svg { transform: rotate(200deg); }
+.foot__rebuild:active { transform: scale(.97); }
 
 /* ── build states (only while the crew is on) ─────── */
 [data-build] { transition: opacity .45s var(--ease-out), scale .55s var(--ease-out), translate .6s var(--ease-out), rotate .6s var(--ease-out); }
@@ -365,20 +374,21 @@ p { margin: 0 0 1em; color: var(--text-2); max-width: 62ch; }
   box-shadow: 0 2px 8px rgba(0,0,0,.35);
   transform-origin: 0 0; transition: opacity .3s, scale .35s var(--ease-pop);
 }
-.crew.is-huddled .cur__tag { opacity: 0; scale: .4; }
+.crew.is-huddled .cur__tag, .cur.is-idle .cur__tag { opacity: 0; scale: .4; }
+.cur.is-idle .cur__arrow { opacity: .55; }
 .cur.is-in { opacity: 0; }
 
-/* the opening the crew shoots into: a thin vertical line that splits open */
+/* the opening the crew shoots into: a thin black line that splits open */
 .slit {
   position: fixed; left: 8%; top: 55%; z-index: 41; pointer-events: none;
-  width: 8px; height: 150px; margin: -75px 0 0 -4px; border-radius: 50%;
+  width: 3px; height: 64px; margin: -32px 0 0 -1.5px; border-radius: 3px;
   background: #000;
-  box-shadow: inset 2px 0 3px rgba(0,0,0,1), 0 0 0 1px rgba(255,255,255,.22), 0 0 16px 1px rgba(110,139,255,.45), 0 0 44px 4px rgba(110,139,255,.16);
-  transform: scale(.15, 0); opacity: 0;
-  transition: transform .3s var(--ease-out), opacity .2s .1s;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 0 10px rgba(0,0,0,.9);
+  transform: scaleY(0); opacity: 0;
+  transition: transform .28s var(--ease-out), opacity .2s .08s;
 }
-.slit.is-open { transform: none; opacity: 1; transition: transform .4s var(--ease-pop), opacity .1s; }
-@media (max-width: 760px) { .slit { height: 120px; margin-top: -60px; } }
+.slit.is-open { transform: none; opacity: 1; transition: transform .38s var(--ease-pop), opacity .1s; }
+@media (max-width: 760px) { .slit { height: 52px; margin-top: -26px; } }
 
 /* welcome screen */
 .welcome { display: none; }
