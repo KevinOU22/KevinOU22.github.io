@@ -639,7 +639,8 @@
 
       const working = dispatch() || crew.some((c) => c.busy);
       if (working) lastActive = t;
-      if (!huddled && !working && t - lastScroll > 2200 && t - lastActive > 700) huddle();
+      // nothing left to build on screen: everyone heads into the slit, scrolling or not
+      if (!huddled && !working && t - lastActive > 1200) huddle();
 
       // once the first section is up, tell them to scroll
       if (!nudgeDone && !working && t - lastActive > 500) {
@@ -662,7 +663,7 @@
     lastScroll = now();
     const dy = scrollY - lastSY; lastSY = scrollY;
     if (scrollY > 40 && nudge.classList.contains("is-on")) { nudge.classList.remove("is-on"); nudgeDone = true; }
-    if (huddled && !welcoming) unhuddle();
+    // they only come back out when new unbuilt pieces scroll into view (see dispatch)
     if (dy) crew.forEach((c) => {
       if (c.busy) return;
       c.y += dy; c.gy += dy;
