@@ -463,7 +463,7 @@
     tasks.forEach((t) => {
       if (t.state === "done") return;
       const r = t.el.getBoundingClientRect();
-      t.inView = r.top < innerHeight * .72 && r.bottom > 70;
+      t.inView = r.top < innerHeight * (small ? .9 : .72) && r.bottom > 70;
       if (r.bottom < 0 || (t.state === "run" && r.top > innerHeight)) {
         t.abort = true;
         if (t.cur) { t.cur.onFrame = null; t.cur.follow = null; t.cur.cancel(); }
@@ -642,7 +642,7 @@
       if (!huddled && !working && t - lastScroll > 2200 && t - lastActive > 700) huddle();
 
       // once the first section is up, tell them to scroll
-      if (!nudgeDone && secs[0].tasks.every((x) => x.state === "done") && t - lastActive > 500) {
+      if (!nudgeDone && !working && t - lastActive > 500) {
         if (scrollY < 40) nudge.classList.add("is-on"); else nudgeDone = true;
       }
     }
