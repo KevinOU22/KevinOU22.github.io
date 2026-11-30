@@ -168,10 +168,13 @@
   const layer = $(".crew");
   if (reduce) { crewBtn.hidden = true; layer.remove(); $("[data-rebuild]").hidden = true; return; }
 
-  const ROLES = ["snare", "delegate", "Eco Wrap", "scout", "photographer", "Swift", "Mandarin", "founder", "timpani",
-    "co-president", "bailiff", "TypeScript", "guitar", "class of 2028", "bass", "witness", "Solviva", "patrol leader",
-    "Behold", "Java", "drums", "roleplay", "AP Calc", "triangle", "librarian", "recruiter", "AP Physics", "Order of the Arrow",
-    "APUSH", "Japan tour"];
+  // every tag is one real activity, written like a file or a handle
+  const ROLES = ["music/snare.wav", "mun/delegate", "deca/eco-wrap.pdf", "scouts/troop-485", "photo/behold.jpg",
+    "code/vibe-theater.swift", "lang/zh-mandarin", "canvas/founder.md", "music/timpani.wav", "mun/co-president",
+    "court/bailiff", "code/pulse-island.ts", "music/guitar.mid", "school/class-of-2028", "music/bass.mid",
+    "court/witness", "deca/solviva.plan", "scouts/patrol-leader", "photo/scholastic.jpg", "code/ap-csa.java",
+    "music/drums.mid", "deca/roleplay.md", "school/ap-calc-ab", "music/triangle.wav", "scouts/librarian",
+    "tri-city/recruiter", "school/ap-physics-1", "scouts/order-of-the-arrow", "school/apush", "tour/japan-2026"];
   const N = innerWidth < 760 ? 14 : 30;
   const colorAt = (i) => `hsl(${Math.round((i * 137.508 + 8) % 360)} 92% 67%)`;
 
@@ -240,7 +243,7 @@
       this.el = document.createElement("div");
       this.el.className = "cur";
       this.el.style.setProperty("--c", this.color);
-      this.el.innerHTML = ARROW + BEAM + `<span class="cur__tag">Kevin · ${ROLES[i % ROLES.length]}</span>`;
+      this.el.innerHTML = ARROW + BEAM + `<span class="cur__tag">${ROLES[i % ROLES.length]}</span>`;
       layer.appendChild(this.el);
       // start just outside the viewport
       const side = i % 4, vw = innerWidth, vh = innerHeight;
@@ -281,6 +284,12 @@
       if (sp > MAX) { this.vx *= MAX / sp; this.vy *= MAX / sp; }
       this.x += this.vx * dt; this.y += this.vy * dt;
       this.el.style.transform = `translate3d(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px, 0)`;
+      // passing through the slit: hide whatever part is left of the line
+      if (this.clipX != null) {
+        const cut = this.clipX - this.x;
+        if (!this.inSlit && cut < -30) { this.clipX = null; this.el.style.clipPath = ""; }
+        else this.el.style.clipPath = `inset(-60px -800px -60px ${cut.toFixed(1)}px)`;
+      }
       if (this.onFrame) this.onFrame();
     }
   }
@@ -474,44 +483,128 @@
     c.nextWander = t + rand(1400, 4200);
   }
 
-  // ── huddle: everyone runs to one spot when you stop scrolling
+  // ── the slit: when you stop scrolling a little opening appears, the crew
+  // gathers above it and drops in back to back; the next scroll pops them out the same way.
+  const slitEl = document.createElement("div");
+  slitEl.className = "slit";
+  slitEl.setAttribute("aria-hidden", "true");
+  document.body.appendChild(slitEl);
+  const slit = { x: 0, y: 0 };
+  let slitTimer = 0, admitQ = [], nextAdmit = 0, popTimers = [];
+  function placeSlit() {
+    slit.x = clamp(innerWidth * .08, 22, 120); slit.y = innerHeight * .55; slit.h = small ? 120 : 150;
+    slitEl.style.left = slit.x + "px"; slitEl.style.top = slit.y + "px";
+  }
+  placeSlit();
+  addEventListener("resize", placeSlit);
+  const openSlit = () => { clearTimeout(slitTimer); slitEl.classList.add("is-open"); };
+  const closeSlit = (ms) => { clearTimeout(slitTimer); slitTimer = setTimeout(() => slitEl.classList.remove("is-open"), ms); };
+  const slitDoc = () => [slit.x + scrollX, slit.y + scrollY];
+
   function huddle() {
     huddled = true;
     layer.classList.add("is-huddled");
-    crew.forEach((c, i) => {
-      const a = i * 2.39996, rr = 5 + 6.2 * Math.sqrt(i);
-      c.slot = { x: Math.cos(a) * rr, y: Math.sin(a) * rr, jx: 0, jy: 0, next: 0 };
-      const delay = rand(0, 380);
+    placeSlit(); openSlit();
+    admitQ = []; nextAdmit = 0;
+    popTimers.forEach(clearTimeout); popTimers = [];
+    crew.forEach((c) => {
+      c.inSlit = false; c.diving = false; c.queued = false;
+      // a loose waiting spot to the right of the line, across its height
+      const half = slit.h / 2 - 14;
+      c.wait = { x: rand(36, small ? 150 : 230), y: rand(-half, half) };
       setTimeout(() => {
         if (!huddled) return;
         c.cancel();
-        c.k = rand(28, 70); // a softer spring while running in, so they glide rather than snap
+        c.k = rand(60, 110);
         c.follow = () => {
-          const cx = (mouse ? mouse.x : innerWidth / 2) + scrollX, cy = (mouse ? mouse.y : innerHeight * .55) + scrollY;
-          const s = c.slot, tt = now();
-          if (tt > s.next) { s.jx = rand(-4, 4); s.jy = rand(-4, 4); s.next = tt + rand(500, 1100); }
-          return [cx + s.x + s.jx, cy + s.y + s.jy];
+          const [sx, sy] = slitDoc();
+          if (c.diving) {
+            if (!c.inSlit && c.x < sx - 34) {
+              c.inSlit = true; c.el.classList.add("is-in");
+              if (crew.every((m) => m.inSlit)) closeSlit(380);
+            }
+            return [sx - 70, sy + c.wait.y];
+          }
+          const wx = sx + c.wait.x, wy = sy + c.wait.y;
+          if (!c.queued && Math.hypot(c.x - wx, c.y - wy) < 30) { c.queued = true; admitQ.push(c); }
+          return [wx, wy];
         };
-      }, delay);
+      }, rand(0, 260));
     });
   }
+  // one cursor shoots in at a time, back to back, in the order they lined up
+  function admit(t) {
+    if (!huddled || !admitQ.length || t < nextAdmit) return;
+    const c = admitQ.shift();
+    c.diving = true; c.k = 600; c.clipX = slit.x + scrollX;
+    c.vx = -rand(1500, 2200); c.vy *= .2;
+    nextAdmit = t + rand(45, 80);
+  }
+
   function unhuddle() {
     if (!huddled) return;
     huddled = false;
     layer.classList.remove("is-huddled");
-    const cx = (mouse ? mouse.x : innerWidth / 2) + scrollX, cy = (mouse ? mouse.y : innerHeight * .55) + scrollY;
-    crew.forEach((c) => {
-      c.follow = null; c.k = rand(150, 260);
-      let dx = c.x - cx, dy = c.y - cy, d = Math.hypot(dx, dy);
-      if (d < 1) { const a = rand(0, Math.PI * 2); dx = Math.cos(a); dy = Math.sin(a); d = 1; }
+    admitQ = [];
+    const [sx, sy] = slitDoc();
+    const inside = crew.filter((c) => c.inSlit);
+    crew.filter((c) => !c.inSlit).forEach((c) => {
+      // still on their way: scatter away from the opening
+      c.follow = null; c.diving = false; c.k = rand(150, 260);
+      let dx = c.x - sx, dy = c.y - sy, d = Math.hypot(dx, dy) || 1;
       dx /= d; dy /= d;
-      const kick = rand(900, 1900);
+      const kick = rand(700, 1400);
       c.vx += dx * kick; c.vy += dy * kick;
-      const far = rand(90, 260);
-      c.gx = c.x + dx * far; c.gy = c.y + dy * far;
+      c.gx = c.x + dx * rand(80, 220); c.gy = c.y + dy * rand(80, 220);
       c.nextWander = now() + rand(250, 900);
     });
+    if (!inside.length) { closeSlit(200); return; }
+    openSlit();
+    let delay = 90;
+    inside.forEach((c, i) => {
+      c.busy = true; // held inside until its turn
+      c.follow = () => slitDoc();
+      popTimers.push(setTimeout(() => {
+        const [px, py] = slitDoc();
+        const lane = rand(-slit.h / 2 + 14, slit.h / 2 - 14);
+        // start just behind the line and shoot out to the right
+        c.x = px - 40; c.y = py + lane; c.clipX = px;
+        c.follow = null; c.diving = false; c.inSlit = false; c.k = rand(150, 240);
+        c.el.classList.remove("is-in");
+        c.vx = rand(1700, 2600); c.vy = rand(-260, 260);
+        c.gx = px + rand(170, small ? 260 : 460); c.gy = py + lane + rand(-150, 150);
+        c.busy = false; c.nextWander = now() + rand(450, 1000);
+        if (i === inside.length - 1) closeSlit(420);
+      }, delay));
+      delay += rand(38, 70);
+    });
   }
+
+  // ── welcome screen: the crew waits inside the slit until you press Start building
+  const welcomeEl = $("[data-welcome]"), nudge = $(".nudge");
+  let welcoming = root.classList.contains("welcoming"), startAt = 0, nudgeDone = false;
+  const wFaces = $(".welcome__faces");
+  for (let i = 0; i < Math.min(N, 12); i++) { const f = document.createElement("i"); f.style.background = colorAt(i); wFaces.appendChild(f); }
+  $("[data-welcome-count]").textContent = `${N} cursors, all of them me`;
+  function stowAll() {
+    huddled = true;
+    layer.classList.add("is-huddled");
+    placeSlit();
+    crew.forEach((c) => {
+      const [sx, sy] = slitDoc();
+      c.x = c.gx = sx - 60; c.y = c.gy = sy; c.vx = c.vy = 0;
+      c.inSlit = true; c.el.classList.add("is-in");
+      c.follow = () => { const p = slitDoc(); return [p[0] - 60, p[1]]; };
+    });
+  }
+  function leaveWelcome() {
+    if (!welcoming) return;
+    welcoming = false;
+    root.classList.remove("welcoming");
+    welcomeEl.classList.add("is-gone");
+    lastScroll = now(); startAt = now() + 320;
+  }
+  $("[data-start]").addEventListener("click", leaveWelcome);
 
   // ── the loop
   let raf = 0, prev = 0;
@@ -520,21 +613,27 @@
     if (!crewOn) return;
     const dt = Math.min(.033, prev ? (t - prev) / 1000 : .016); prev = t;
 
-    secs.forEach((s) => {
-      const r = s.el.getBoundingClientRect();
-      const pending = s.tasks.some((x) => x.state !== "done");
-      s.active = r.top < innerHeight * .82 && r.bottom > innerHeight * .12;
-      if (s.active) s.started = true;
-      if (pending && ((s.started && !visible(r)) || (!s.started && r.bottom < 0))) finishSection(s);
-    });
+    if (!welcoming && t > startAt) {
+      secs.forEach((s) => {
+        const r = s.el.getBoundingClientRect();
+        const pending = s.tasks.some((x) => x.state !== "done");
+        s.active = r.top < innerHeight * .82 && r.bottom > innerHeight * .12;
+        if (s.active) s.started = true;
+        if (pending && ((s.started && !visible(r)) || (!s.started && r.bottom < 0))) finishSection(s);
+      });
 
-    const working = dispatch() || crew.some((c) => c.busy);
-    if (working) lastActive = t;
-    if (!huddled && !working && t - lastScroll > 2200 && t - lastActive > 700) huddle();
+      const working = dispatch() || crew.some((c) => c.busy);
+      if (working) lastActive = t;
+      if (!huddled && !working && t - lastScroll > 2200 && t - lastActive > 700) huddle();
 
-    // keep huddle-chasers from blasting off: cap their spring once close
+      // once the first section is up, tell them to scroll
+      if (!nudgeDone && secs[0].tasks.every((x) => x.state === "done") && t - lastActive > 500) {
+        if (scrollY < 40) nudge.classList.add("is-on"); else nudgeDone = true;
+      }
+    }
+
+    admit(t);
     crew.forEach((c) => {
-      if (huddled && c.follow && Math.hypot(c.gx - c.x, c.gy - c.y) < 40) c.k = Math.min(c.k + 4, 180);
       wander(c, t);
       c.update(dt, t);
     });
@@ -548,6 +647,7 @@
   addEventListener("scroll", () => {
     lastScroll = now();
     const dy = scrollY - lastSY; lastSY = scrollY;
+    if (scrollY > 40 && nudge.classList.contains("is-on")) { nudge.classList.remove("is-on"); nudgeDone = true; }
     if (huddled) unhuddle();
     if (dy) crew.forEach((c) => {
       if (c.busy) return;
@@ -605,7 +705,7 @@
     store.set("ko-crew", on ? "on" : "off");
     layer.classList.toggle("is-off", !on);
     if (on) { root.classList.add("build"); spawn(); lastScroll = now(); start(); }
-    else { finishAll(); if (huddled) unhuddle(); }
+    else { leaveWelcome(); nudge.classList.remove("is-on"); finishAll(); if (huddled) unhuddle(); }
   }
   crewBtn.addEventListener("click", () => setCrew(!crewOn));
 
@@ -625,6 +725,7 @@
     tasks.forEach(stage);
     root.classList.add("crew-ready");
     spawn();
+    if (welcoming) { stowAll(); $("[data-start]").focus({ preventScroll: true }); }
     start();
   } else {
     tasks.forEach(finish);

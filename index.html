@@ -295,7 +295,7 @@
       </div>
 
       <div class="card canvas" data-build="frame">
-        <p class="lede" data-build="type">I founded <b>Canvas for Change</b> (2025–26), a nonprofit offering free art programs and art-supply donation drives for students in grades 3–8. I set its mission and led its early planning.</p>
+        <p class="lede" data-build="type">I founded <b>Canvas for Change</b> (2025–26), a nonprofit offering free art programs and art-supply donation drives for students in grades 3–8. I laid the foundations of the nonprofit and led its early planning.</p>
         <div class="swatches" role="group" aria-label="Pick a color for your cursor">
           <p class="card__eyebrow">pick a color for your cursor:</p>
           <button type="button" class="swatch" style="--c:#ff5a5f" data-you="#ff5a5f" aria-pressed="true"><span class="sr">Red</span></button>
@@ -387,6 +387,19 @@
     <button type="button" class="foot__rebuild" data-rebuild>Watch it build again</button>
   </footer>
 </main>
+
+<div class="welcome" data-welcome role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome__box">
+    <p class="welcome__tag"><span class="bar__ko" aria-hidden="true">KO</span> Kevin Ou</p>
+    <h2 class="welcome__title" id="welcome-title">This page isn't built yet.</h2>
+    <p class="welcome__text">A crew of me is waiting to build it for you, live, as you scroll.</p>
+    <button class="welcome__go" type="button" data-start>Start building <svg aria-hidden="true"><use href="#i-go"/></svg></button>
+    <div class="welcome__faces" aria-hidden="true"></div>
+    <p class="welcome__count" data-welcome-count></p>
+  </div>
+</div>
+
+<p class="nudge" aria-hidden="true"><svg viewBox="0 0 12 18"><path d="M6 2v13M1.5 10.5 6 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Scroll to keep building</p>
 
 <div class="crew" aria-hidden="true"></div>
 <p class="sr" aria-live="polite" data-announce></p>

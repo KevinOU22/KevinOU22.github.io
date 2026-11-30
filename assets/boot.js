@@ -6,6 +6,6 @@
   var off = false;
   try { off = localStorage.getItem("ko-crew") === "off"; } catch (e) { /* private mode */ }
   if (calm || off) return;
-  root.classList.add("build");
-  setTimeout(function () { if (!root.classList.contains("crew-ready")) root.classList.remove("build"); }, 4000);
+  root.classList.add("build", "welcoming");
+  setTimeout(function () { if (!root.classList.contains("crew-ready")) root.classList.remove("build", "welcoming"); }, 4000);
 })();

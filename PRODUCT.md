@@ -24,7 +24,7 @@ This is Kevin Ou's personal website. It is one page that shows who he is: a Vall
 
 ## Positioning
 
-The site is a dark design canvas that gets built live as you scroll, by a crew of colored cursors that are all Kevin ("Kevin · snare", "Kevin · delegate"), rather than a resume template. His range is wide: DECA business plans, Model UN leadership, Scouts, a symphony tour of Japan, nonprofits, coding projects, and photography. That range is the point, so it is shown as collected pieces of a life, not as a list.
+The site is a dark design canvas that gets built live as you scroll, by a crew of colored cursors, each tagged with one of his activities written like a file path ("music/snare.wav", "mun/co-president"), rather than a resume template. His range is wide: DECA business plans, Model UN leadership, Scouts, a symphony tour of Japan, nonprofits, coding projects, and photography. That range is the point, so it is shown as collected pieces of a life, not as a list.
 
 ## Operating Context
 
@@ -38,7 +38,8 @@ These are requirements the user stated:
 - one page
 - dark theme
 - a crew of multiplayer-style cursors (about 30 on desktop) that type, drag, and draw each section into place as it scrolls in
-- when scrolling stops, the crew runs to one spot (the visitor's pointer) and huddles; scrolling again bursts them back out
+- a welcome screen with a Start building button before the build begins, then a prompt to scroll
+- when scrolling stops, a thin vertical slit opens and the crew shoots into it sideways from the right, back to back; scrolling again pops them back out of it
 - interaction everywhere: most elements should react to hover, click, or drag
 
 Constraints:
